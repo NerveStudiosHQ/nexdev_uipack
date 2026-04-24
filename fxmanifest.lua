@@ -19,3 +19,5 @@ files {
 }
 
 client_script 'client.lua'
+
+escrow_ignore {}
