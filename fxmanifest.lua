@@ -1,0 +1,21 @@
+fx_version 'cerulean'
+use_experimental_fxv2_oal 'yes'
+lua54 'yes'
+game 'gta5'
+
+name 'nex_uipack'
+author 'NEX Development | Donk'
+version '1.0.0'
+license 'LGPL-3.0-or-later'
+description 'Redesigned UI pack for ox_lib. Owns the NUI iframe and bridges Lua<->UI traffic through ox_lib.'
+
+dependency 'ox_lib'
+
+ui_page 'web/build/index.html'
+
+files {
+    'web/build/index.html',
+    'web/build/**/*',
+}
+
+client_script 'client.lua'
