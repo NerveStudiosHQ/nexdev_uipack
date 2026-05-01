@@ -29,7 +29,12 @@ export async function fetchNui<T = any>(eventName: string, data?: any): Promise<
     : 'nui-frame-app';
 
   const resp = await fetch(`https://${resourceName}/${eventName}`, options);
-  const respFormatted = await resp.json();
 
-  return respFormatted;
+  // CFX returns an empty body when no NUI callback is registered for the
+  // event (e.g. fire-and-forget pings like 'init'). Calling resp.json() on
+  // an empty body throws "Unexpected end of JSON input" and surfaces as an
+  // uncaught promise rejection. Read text first and only parse if there's
+  // something to parse.
+  const text = await resp.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
