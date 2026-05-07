@@ -73,3 +73,38 @@ exports('registerCallback', function(name, handler)
         end
     end)
 end)
+
+--[[ ----------------------------------------------------------------
+    THEME PIPELINE
+    The NUI iframe calls fetchNui('init') as soon as React mounts.
+    We listen for that callback and reply with the current Config.Theme
+    table, which the ThemeProvider applies as CSS custom properties on
+    document.documentElement. Other resources can also live-update the
+    theme at runtime via exports.nex_uipack:setTheme({...}).
+   ---------------------------------------------------------------- ]]
+
+local function pushTheme()
+    if not Config or not Config.Theme then return end
+    SendNUIMessage({ action = 'setTheme', data = Config.Theme })
+end
+
+RegisterNUICallback('init', function(_, cb)
+    pushTheme()
+    cb(1)
+end)
+
+-- Live theme update: shallow-merge the patch into Config.Theme and re-push.
+exports('setTheme', function(patch)
+    if type(patch) ~= 'table' then return end
+    Config = Config or {}
+    Config.Theme = Config.Theme or {}
+    for k, v in pairs(patch) do
+        Config.Theme[k] = v
+    end
+    pushTheme()
+end)
+
+-- Read-only accessor for resources that want to inspect the active theme.
+exports('getTheme', function()
+    return Config and Config.Theme or nil
+end)

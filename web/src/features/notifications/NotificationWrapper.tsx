@@ -51,11 +51,15 @@ const Notifications: React.FC = () => {
     }
 
     if (!data.iconColor) {
+      const cssVar = (name: string, fallback: string) => {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      };
       switch (data.type) {
-        case 'error': iconColor = '#ef4444'; break;
-        case 'success': iconColor = '#22c55e'; break;
-        case 'warning': iconColor = '#eab308'; break;
-        default: iconColor = '#a1a1aa'; break;
+        case 'error':   iconColor = cssVar('--notify-error',   '#ff7a7a'); break;
+        case 'success': iconColor = cssVar('--notify-success', '#7af0a8'); break;
+        case 'warning': iconColor = cssVar('--notify-warning', '#ffd66b'); break;
+        default:        iconColor = cssVar('--notify-info',    '#8da4ff'); break;
       }
     } else {
       iconColor = tinycolor(data.iconColor).toRgbString();
@@ -64,29 +68,31 @@ const Notifications: React.FC = () => {
     toast.custom(
       (t) => (
         <div
-          className="w-[340px] bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden"
+          className="glass-surface relative w-[360px] rounded-ox-lg overflow-hidden"
           style={{ ...(t.visible ? enterAnim(position) : exitAnim(position)), ...sanitizeStyle(data.style) }}
         >
-          <div className="flex items-start gap-3 p-3.5">
+          {/* Left accent stripe — picks up the type's color */}
+          <div className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: `linear-gradient(180deg, ${iconColor}, ${iconColor}66)`, boxShadow: `0 0 12px ${iconColor}55` }} />
+          <div className="flex items-start gap-3 p-3.5 pl-4">
             {data.icon && (
-              <div className="flex-shrink-0 mt-0.5" style={{ alignSelf: data.alignIcon === 'top' ? 'flex-start' : 'center' }}>
+              <div className="flex-shrink-0" style={{ alignSelf: data.alignIcon === 'top' ? 'flex-start' : 'center' }}>
                 {data.showDuration ? (
-                  <div className="relative flex items-center justify-center w-9 h-9">
-                    <svg width="36" height="36" viewBox="0 0 36 36" className="absolute -rotate-90">
-                      <circle cx="18" cy="18" r={RING_R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1.5" />
-                      <circle key={toastKey} cx="18" cy="18" r={RING_R} fill="none" stroke={iconColor} strokeWidth="1.5" strokeLinecap="round" strokeDasharray={RING_C} strokeDashoffset="0" style={{ animation: `duration-ring ${duration}ms linear forwards reverse` }} />
+                  <div className="relative flex items-center justify-center w-10 h-10">
+                    <svg width="40" height="40" viewBox="0 0 40 40" className="absolute -rotate-90">
+                      <circle cx="20" cy="20" r={RING_R + 1} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="1.5" />
+                      <circle key={toastKey} cx="20" cy="20" r={RING_R + 1} fill="none" stroke={iconColor} strokeWidth="1.8" strokeLinecap="round" strokeDasharray={2 * Math.PI * (RING_R + 1)} strokeDashoffset="0" style={{ animation: `duration-ring ${duration}ms linear forwards reverse` }} />
                     </svg>
-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 14 }} />
+                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 15 }} />
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full" style={{ background: `${iconColor}12` }}>
-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 13 }} />
+                  <div className="flex items-center justify-center w-9 h-9 rounded-full" style={{ background: `${iconColor}1a`, border: `1px solid ${iconColor}40` }}>
+                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 14 }} />
                   </div>
                 )}
               </div>
             )}
-            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-              <span className="text-[13px] font-medium text-ox-bright leading-snug">
+            <div className="flex flex-col gap-1 min-w-0 flex-1 pt-0.5">
+              <span className="font-display text-[14px] font-semibold text-ox-bright leading-tight tracking-tight">
                 {data.title || (data.type === 'error' ? 'Error' : data.type === 'success' ? 'Success' : data.type === 'warning' ? 'Warning' : 'Notification')}
               </span>
               {data.description && (
@@ -102,7 +108,7 @@ const Notifications: React.FC = () => {
     );
   });
 
-  return <Toaster />;
+  return <Toaster gutter={10} />;
 };
 
 export default Notifications;

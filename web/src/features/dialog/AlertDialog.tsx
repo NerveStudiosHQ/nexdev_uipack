@@ -24,22 +24,63 @@ const AlertDialog: React.FC = () => {
     <AnimatePresence>
       {opened && (
         <>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-0 z-40 bg-black/60" onClick={() => closeAlert('cancel')} />
-          <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className={`fixed inset-0 z-50 flex ${d.centered ? 'items-center' : 'items-start pt-[15vh]'} justify-center`}>
-            <div className="w-full bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden" style={{ maxWidth: sz }}>
-              <div className="px-5 pt-5 pb-3 text-[15px] font-semibold text-ox-bright">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 glass-scrim"
+            onClick={() => closeAlert('cancel')}
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.8 }}
+            className={`fixed inset-0 z-50 flex ${d.centered ? 'items-center' : 'items-start pt-[15vh]'} justify-center pointer-events-none`}
+          >
+            <div
+              className="glass-surface relative w-full rounded-ox-lg flex flex-col items-center gap-4 px-6 py-6 pointer-events-auto overflow-hidden"
+              style={{ maxWidth: sz }}
+            >
+              {/* Top accent stripe */}
+              <div
+                className="absolute top-0 left-0 right-0 h-[2px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, var(--accent-mid) 30%, var(--accent-end) 70%, transparent 100%)',
+                  boxShadow: '0 0 12px rgba(var(--accent-mid-rgb), 0.55)',
+                }}
+              />
+
+              {/* Title — centered */}
+              <div className="font-display text-[20px] font-semibold text-ox-bright leading-tight tracking-tight text-center">
                 <ReactMarkdown components={MarkdownComponents}>{d.header}</ReactMarkdown>
               </div>
-              <div className="h-px bg-[rgba(255,255,255,0.06)]" />
-              <div className={`px-5 py-4 text-[13px] text-ox-subtle ${d.overflow ? 'max-h-[50vh] overflow-y-auto' : ''}`}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ ...MarkdownComponents, img: ({ ...props }) => <img style={{ maxWidth: '100%' }} className="rounded-ox-sm" {...props} /> }}>{d.content}</ReactMarkdown>
+
+              {/* Content — centered */}
+              <div className={`text-[14px] text-ox-subtle text-center w-full ${d.overflow ? 'max-h-[50vh] overflow-y-auto' : ''}`}>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    ...MarkdownComponents,
+                    img: ({ ...props }) => <img style={{ maxWidth: '100%' }} className="rounded-ox-sm mx-auto" {...props} />,
+                  }}
+                >
+                  {d.content}
+                </ReactMarkdown>
               </div>
-              <div className="h-px bg-[rgba(255,255,255,0.06)]" />
-              <div className="flex justify-end gap-2.5 px-5 py-3.5">
-                {d.cancel && <button type="button" className="ox-btn" onClick={() => closeAlert('cancel')}>{d.labels?.cancel || locale.ui.cancel}</button>}
-                <button type="button" className={d.cancel ? 'ox-btn-primary' : 'ox-btn'} onClick={() => closeAlert('confirm')}>{d.labels?.confirm || locale.ui.confirm}</button>
+
+              {/* Buttons — centered */}
+              <div className="flex justify-center gap-2.5">
+                {d.cancel && (
+                  <button type="button" className="ox-btn" onClick={() => closeAlert('cancel')}>
+                    {d.labels?.cancel || locale.ui.cancel}
+                  </button>
+                )}
+                <button type="button" className={d.cancel ? 'ox-btn-primary' : 'ox-btn'} onClick={() => closeAlert('confirm')}>
+                  {d.labels?.confirm || locale.ui.confirm}
+                </button>
               </div>
             </div>
           </motion.div>

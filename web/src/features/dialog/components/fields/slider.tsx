@@ -16,8 +16,8 @@ const SliderField: React.FC<Props> = ({ row, index, control }) => {
         <span className="text-[13px] font-mono font-semibold text-ox-bright">{ctrl.field.value}</span>
       </div>
       <div className="relative">
-        <div className="absolute top-1/2 left-0 right-0 h-[5px] -translate-y-1/2 rounded-full bg-[rgba(255,255,255,0.04)]">
-          <div className="h-full rounded-full bg-white/60" style={{ width: `${pct}%` }} />
+        <div className="absolute top-1/2 left-0 right-0 h-[5px] -translate-y-1/2 rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }}>
+          <div className="accent-fill-h h-full rounded-full" style={{ width: `${pct}%` }} />
         </div>
         <input type="range" value={ctrl.field.value} name={ctrl.field.name} ref={ctrl.field.ref} onBlur={ctrl.field.onBlur}
           onChange={(e) => ctrl.field.onChange(Number(e.target.value))} min={min} max={max} step={row.step} disabled={row.disabled}

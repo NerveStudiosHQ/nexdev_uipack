@@ -90,29 +90,30 @@ const ListMenu: React.FC = () => {
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: -8, scale: 0.97 }}
+          initial={{ opacity: 0, y: -10, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.98 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ type: 'spring', stiffness: 360, damping: 28, mass: 0.7 }}
           className="absolute font-sans pointer-events-none" style={{ ...posStyle[menu.position || 'top-left'], width: 384 }}>
-          <Header title={menu.title} />
-          <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] overflow-hidden" style={{ maxHeight: 415, borderBottomLeftRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0, borderBottomRightRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0 }}
-            onKeyDown={(e) => moveMenu(e)}>
-            <FocusTrap active={visible}>
-              <div className="overflow-y-auto" style={{ maxHeight: 415 }}>
-                {menu.items.map((item, index) => (
-                  <React.Fragment key={`menu-item-${index}`}>
-                    {item.label && <ListItem index={index} item={item} scrollIndex={indexStates[index]} checked={checkedStates[index]} ref={listRefs} />}
-                  </React.Fragment>
-                ))}
-              </div>
-            </FocusTrap>
-          </div>
-          {menu.items.length > 6 && selected !== menu.items.length - 1 && (
-            <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] rounded-b-ox-lg text-center h-[24px] flex items-center justify-center">
-              <LibIcon icon="chevron-down" className="text-ox-dim text-[14px]" />
+          <div className="glass-surface overflow-hidden rounded-ox-lg">
+            <Header title={menu.title} position={selected + 1} total={menu.items.length} />
+            <div className="glass-seam" onKeyDown={(e) => moveMenu(e)}>
+              <FocusTrap active={visible}>
+                <div className="overflow-y-auto" style={{ maxHeight: 415 }}>
+                  {menu.items.map((item, index) => (
+                    <React.Fragment key={`menu-item-${index}`}>
+                      {item.label && <ListItem index={index} item={item} scrollIndex={indexStates[index]} checked={checkedStates[index]} ref={listRefs} />}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </FocusTrap>
             </div>
-          )}
+            {menu.items.length > 6 && selected !== menu.items.length - 1 && (
+              <div className="glass-seam text-center h-[24px] flex items-center justify-center">
+                <LibIcon icon="chevron-down" className="text-ox-subtle text-[14px]" />
+              </div>
+            )}
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

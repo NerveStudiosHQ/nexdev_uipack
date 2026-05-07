@@ -64,17 +64,43 @@ const InputDialog: React.FC = () => {
     <AnimatePresence>
       {visible && (
         <>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-0 z-40 bg-black/60" onClick={() => fields.options?.allowCancel !== false && handleClose()} />
-          <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="w-full bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden flex flex-col" style={{ maxWidth: sz, maxHeight: 'calc(100vh - 32px)' }}>
-              <div className="px-4 pt-4 pb-2.5">
-                <h2 className="text-center text-[14px] font-bold text-white">{fields.heading}</h2>
-              </div>
-              <div className="h-px bg-[rgba(255,255,255,0.06)]" />
-              <form onSubmit={onSubmit}>
-                <div className="flex flex-col gap-3 px-4 py-3 max-h-[50vh] overflow-y-auto">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-40 glass-scrim"
+            onClick={() => fields.options?.allowCancel !== false && handleClose()}
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.8 }}
+            className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none"
+          >
+            <div
+              className="glass-surface relative w-full rounded-ox-lg flex flex-col items-stretch gap-4 px-6 py-5 pointer-events-auto overflow-hidden"
+              style={{ maxWidth: sz, maxHeight: 'calc(100vh - 32px)' }}
+            >
+              {/* Top accent stripe */}
+              <div
+                className="absolute top-0 left-0 right-0 h-[2px]"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, var(--accent-mid) 30%, var(--accent-end) 70%, transparent 100%)',
+                  boxShadow: '0 0 12px rgba(var(--accent-mid-rgb), 0.55)',
+                }}
+              />
+
+              {/* Title — centered */}
+              <h2 className="font-display text-[18px] font-semibold text-white leading-tight tracking-tight text-center">
+                {fields.heading}
+              </h2>
+
+              <form onSubmit={onSubmit} className="flex flex-col gap-4">
+                {/* Form fields — left-aligned with their labels */}
+                <div className="flex flex-col gap-3 max-h-[50vh] overflow-y-auto">
                   {fieldForm.fields.map((item, index) => {
                     const row = fields.rows[index];
                     if (!row) return null;
@@ -93,10 +119,21 @@ const InputDialog: React.FC = () => {
                     );
                   })}
                 </div>
-                <div className="h-px bg-[rgba(255,255,255,0.06)]" />
-                <div className="flex justify-end gap-2 px-4 py-3">
-                  <button type="button" className="ox-btn" onClick={() => handleClose()} disabled={fields.options?.allowCancel === false} style={{ opacity: fields.options?.allowCancel === false ? 0.3 : 1 }}>{locale.ui.cancel}</button>
-                  <button type="submit" className="ox-btn-primary">{locale.ui.confirm}</button>
+
+                {/* Buttons — centered */}
+                <div className="flex justify-center gap-2.5">
+                  <button
+                    type="button"
+                    className="ox-btn"
+                    onClick={() => handleClose()}
+                    disabled={fields.options?.allowCancel === false}
+                    style={{ opacity: fields.options?.allowCancel === false ? 0.3 : 1 }}
+                  >
+                    {locale.ui.cancel}
+                  </button>
+                  <button type="submit" className="ox-btn-primary">
+                    {locale.ui.confirm}
+                  </button>
                 </div>
               </form>
             </div>

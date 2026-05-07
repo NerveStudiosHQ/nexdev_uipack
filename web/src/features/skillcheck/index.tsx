@@ -38,80 +38,76 @@ const SkillCheck: React.FC = () => {
   };
 
   const dashOff = circleCircumference - (Math.PI * 50 * sc.difficultyOffset) / 180;
-  const diffLabel = typeof sc.difficulty === 'object' ? 'Custom' : sc.difficulty.charAt(0).toUpperCase() + sc.difficulty.slice(1);
-  const totalChecks = dataRef.current && Array.isArray(dataRef.current.difficulty) ? dataRef.current.difficulty.length : 1;
-  const currentCheck = idxRef.current + 1;
+  const multiplier =
+    sc.difficulty === 'easy' ? 1
+      : sc.difficulty === 'medium' ? 1.5
+        : sc.difficulty === 'hard' ? 1.75
+          : (sc.difficulty as { speedMultiplier: number }).speedMultiplier;
 
   return (
     <AnimatePresence>
       {visible && (
-        <div className="fixed inset-0 flex items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>
-          {/* One single panel */}
-          <div className="bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden flex items-center">
-            {/* Ring - cropped viewBox to just the ring area */}
-            <div className="relative flex-shrink-0 flex items-center justify-center" style={{ width: 150, height: 150 }}>
-              <svg width="150" height="150" viewBox="185 185 130 130">
-                <circle cx="250" cy="250" r="50" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="6" strokeDasharray={circleCircumference} />
-                <circle transform={`rotate(${sc.angle}, 250, 250)`} cx="250" cy="250" r="50" fill="none" stroke="#fafafa" strokeWidth="6" strokeLinecap="round" strokeDasharray={circleCircumference} strokeDashoffset={dashOff} />
-                <Indicator angle={sc.angle} offset={sc.difficultyOffset}
-                  multiplier={sc.difficulty === 'easy' ? 1 : sc.difficulty === 'medium' ? 1.5 : sc.difficulty === 'hard' ? 1.75 : sc.difficulty.speedMultiplier}
-                  handleComplete={handleComplete} skillCheck={sc} />
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.88 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 26, mass: 0.7 }}
+            style={{ filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.9)) drop-shadow(0 0 2px rgba(0,0,0,0.85))' }}
+          >
+            <div className="relative" style={{ width: 180, height: 180 }}>
+              <svg width="180" height="180" viewBox="170 170 160 160">
+                <defs>
+                  <linearGradient id="skillZoneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style={{ stopColor: 'var(--accent-start)' }} />
+                    <stop offset="50%" style={{ stopColor: 'var(--accent-mid)' }} />
+                    <stop offset="100%" style={{ stopColor: 'var(--accent-end)' }} />
+                  </linearGradient>
+                </defs>
+                {/* Track — dark translucent so it's visible on any game scene */}
+                <circle cx="250" cy="250" r="50" fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="7" strokeDasharray={circleCircumference} />
+                {/* Success zone */}
+                <circle
+                  transform={`rotate(${sc.angle}, 250, 250)`}
+                  cx="250"
+                  cy="250"
+                  r="50"
+                  fill="none"
+                  stroke="url(#skillZoneGrad)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={circleCircumference}
+                  strokeDashoffset={dashOff}
+                />
+                {/* Moving indicator */}
+                <Indicator
+                  angle={sc.angle}
+                  offset={sc.difficultyOffset}
+                  multiplier={multiplier}
+                  handleComplete={handleComplete}
+                  skillCheck={sc}
+                />
               </svg>
-              {/* Key in center */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex items-center justify-center w-[26px] h-[26px] rounded-[6px] bg-[#0f0f11] border border-[rgba(255,255,255,0.12)] text-[14px] font-semibold text-ox-bright">
+              {/* Key cap centered in the ring */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div
+                  className="flex items-center justify-center font-display font-bold text-white"
+                  style={{
+                    width: 44,
+                    height: 44,
+                    fontSize: 20,
+                    borderRadius: 10,
+                    background: 'rgba(0,0,0,0.6)',
+                    border: '1.5px solid rgba(var(--accent-mid-rgb), 0.7)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 18px rgba(var(--accent-mid-rgb), calc(var(--accent-glow) - 0.05))',
+                  }}
+                >
                   {sc.key.toUpperCase()}
                 </div>
               </div>
             </div>
-
-            {/* Vertical divider */}
-            <div className="w-px self-stretch bg-[rgba(255,255,255,0.06)]" />
-
-            {/* Instructions */}
-            <div className="flex flex-col justify-center px-4 py-3.5 gap-2.5" style={{ width: 210 }}>
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-ox-bright">Skill Check</span>
-                {totalChecks > 1 && (
-                  <div className="flex items-center gap-1.5">
-                    {Array.from({ length: totalChecks }).map((_, i) => (
-                      <div key={i} className="w-[6px] h-[6px] rounded-full" style={{ background: i < currentCheck ? '#fafafa' : 'rgba(255,255,255,0.1)' }} />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="h-px bg-[rgba(255,255,255,0.04)]" />
-
-              <span className="text-[12px] text-ox-subtle leading-snug">
-                Press <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-[rgba(255,255,255,0.06)] text-[10px] font-semibold text-ox-bright mx-0.5 align-middle">{sc.key.toUpperCase()}</span> when the indicator reaches the highlighted zone
-              </span>
-
-              <div className="h-px bg-[rgba(255,255,255,0.04)]" />
-
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-ox-muted">Difficulty</span>
-                <span className="text-[11px] font-medium text-ox-text">{diffLabel}</span>
-              </div>
-
-              {sc.keys && sc.keys.length > 1 && (
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-ox-muted">Keys</span>
-                  <div className="flex gap-1">
-                    {sc.keys.map((k, i) => (
-                      <span key={i} className="px-1.5 py-0.5 rounded-[3px] bg-[rgba(255,255,255,0.05)] text-[10px] font-mono text-ox-subtle">{k.toUpperCase()}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
         </div>
       )}
     </AnimatePresence>

@@ -5,29 +5,53 @@ export default {
     extend: {
       colors: {
         ox: {
-          bg: '#09090b',
-          surface: '#0f0f11',
-          card: '#141416',
-          elevated: '#1a1a1d',
-          hover: '#1f1f23',
-          active: '#27272b',
-          border: 'rgba(255,255,255,0.07)',
-          'border-light': 'rgba(255,255,255,0.12)',
-          dim: '#3f3f46',
-          muted: '#71717a',
-          subtle: '#a1a1aa',
-          text: '#d4d4d8',
-          bright: '#fafafa',
+          // Legacy tokens kept for compatibility — repointed to translucent values.
+          bg: 'rgba(10, 12, 20, 0.55)',
+          surface: 'rgba(15, 18, 28, 0.55)',
+          card: 'rgba(22, 26, 38, 0.55)',
+          elevated: 'rgba(30, 34, 48, 0.55)',
+          hover: 'rgba(255,255,255,0.08)',
+          active: 'rgba(255,255,255,0.14)',
+          border: 'rgba(255,255,255,0.14)',
+          'border-light': 'rgba(255,255,255,0.22)',
+          dim: '#5b6478',
+          muted: '#8a92a6',
+          subtle: '#b6bccc',
+          text: '#e2e5ee',
+          bright: '#ffffff',
+        },
+        // Liquid glass accent palette — soft Apple-style blue-violet.
+        glass: {
+          tint: 'rgba(15, 18, 28, 0.55)',
+          tintHi: 'rgba(28, 33, 48, 0.62)',
+          edge: 'rgba(255, 255, 255, 0.14)',
+          edgeHi: 'rgba(255, 255, 255, 0.22)',
+          inner: 'rgba(255, 255, 255, 0.20)',
+          accent: '#8da4ff',
+          accentSoft: 'rgba(141, 164, 255, 0.32)',
+          accentGlow: 'rgba(141, 164, 255, 0.55)',
+          violet: '#b69bff',
+          aqua: '#7fd5ff',
+          rose: '#ff9bd1',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['Roboto Mono', 'monospace'],
+        sans: ['Geist', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Roboto Mono"', 'monospace'],
       },
       borderRadius: {
-        ox: '10px',
-        'ox-lg': '14px',
-        'ox-sm': '6px',
+        ox: '12px',
+        'ox-lg': '18px',
+        'ox-sm': '8px',
+      },
+      boxShadow: {
+        glass:
+          '0 10px 40px -8px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18)',
+        'glass-sm':
+          '0 4px 18px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.15)',
+        'glass-glow':
+          '0 12px 50px -10px rgba(141, 164, 255, 0.45), 0 4px 18px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.18)',
       },
       animation: {
         'progress-fill': 'progress-fill linear forwards',
@@ -36,6 +60,7 @@ export default {
         'slide-up': 'slide-up 0.2s ease-out',
         'slide-down': 'slide-down 0.2s ease-out',
         'scale-in': 'scale-in 0.15s ease-out',
+        'glass-shimmer': 'glass-shimmer 8s linear infinite',
       },
       keyframes: {
         'progress-fill': {
@@ -61,6 +86,11 @@ export default {
         'scale-in': {
           from: { opacity: 0, transform: 'scale(0.97)' },
           to: { opacity: 1, transform: 'scale(1)' },
+        },
+        'glass-shimmer': {
+          '0%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+          '100%': { backgroundPosition: '0% 50%' },
         },
       },
     },

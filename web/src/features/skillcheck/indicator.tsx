@@ -111,12 +111,12 @@ const Indicator: React.FC<Props> = ({ angle, offset, multiplier, handleComplete,
       cy="250"
       r="50"
       fill="none"
-      stroke="#f0f0f0"
+      stroke="#ffffff"
       strokeWidth="14"
       strokeDasharray={circleCircumference}
       strokeDashoffset={circleCircumference - 3}
       style={{
-        filter: 'drop-shadow(0 0 6px rgba(240,240,240,0.4))',
+        filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.5))',
       }}
     />
   );
