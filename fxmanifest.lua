@@ -19,5 +19,6 @@ files {
 }
 
 client_script 'client.lua'
+server_script 'server/version_check.lua'
 
 escrow_ignore {}
