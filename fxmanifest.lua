@@ -6,7 +6,6 @@ game 'gta5'
 name 'nex_uipack'
 author 'NEX Development | Donk'
 version '1.0.2'
-license 'LGPL-3.0-or-later'
 description 'Redesigned UI pack for ox_lib. Owns the NUI iframe and bridges Lua<->UI traffic through ox_lib.'
 
 dependency 'ox_lib'
@@ -24,4 +23,6 @@ client_scripts {
 }
 server_script 'lua/server/version_check.lua'
 
-escrow_ignore {}
+escrow_ignore {
+    'lua/config.lua',
+}
