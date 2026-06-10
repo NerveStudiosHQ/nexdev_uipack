@@ -5,7 +5,7 @@ game 'gta5'
 
 name 'nex_uipack'
 author 'NEX Development | Donk'
-version '1.0.1'
+version '1.0.2'
 license 'LGPL-3.0-or-later'
 description 'Redesigned UI pack for ox_lib. Owns the NUI iframe and bridges Lua<->UI traffic through ox_lib.'
 
