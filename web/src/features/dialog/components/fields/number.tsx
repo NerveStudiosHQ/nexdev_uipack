@@ -9,8 +9,8 @@ const NumberField: React.FC<Props> = ({ row, index, control }) => {
   const ctrl = useController({ name: `test.${index}.value`, control, defaultValue: row.default, rules: { required: row.required, min: row.min, max: row.max } });
   return (
     <div>
-      <label className="ox-label">{row.label}{row.required && <span className="text-white/70 ml-1">*</span>}</label>
-      {row.description && <p className="text-[12px] text-ox-text mb-1.5">{row.description}</p>}
+      <label className="ox-label">{row.label}{row.required && <span className="text-ox-bright/70 ml-1">*</span>}</label>
+      {row.description && <p className="text-[13px] text-ox-text mb-1.5">{row.description}</p>}
       <div className="relative">
         {row.icon && <div className="absolute left-3 top-1/2 -translate-y-1/2 text-ox-dim"><LibIcon icon={row.icon} fixedWidth /></div>}
         <input type="number" value={ctrl.field.value ?? ''} name={ctrl.field.name} ref={ctrl.field.ref} onBlur={ctrl.field.onBlur}

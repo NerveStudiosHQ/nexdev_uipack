@@ -8,7 +8,7 @@ import type { RadialMenuItem } from '../../../typings';
 import { useLocales } from '../../../providers/LocaleProvider';
 import LibIcon from '../../../components/LibIcon';
 
-const calcFont = (t: string) => t.length > 20 ? 10 : t.length > 15 ? 11 : 12;
+const calcFont = (t: string) => t.length > 20 ? 11 : t.length > 15 ? 12 : 13;
 const splitText = (t: string, max = 15): string[] => {
   const w = t.split(' '); const lines: string[] = []; let cur = w[0];
   for (let i = 1; i < w.length; i++) { if (cur.length + w[i].length + 1 <= max) cur += ' ' + w[i]; else { lines.push(cur); cur = w[i]; } }
@@ -72,8 +72,8 @@ const RadialMenu: React.FC = () => {
                 <g transform={`rotate(${index * pie - 90} ${ix} ${iy})`} pointerEvents="none">
                   {typeof item.icon === 'string' && isIconUrl(item.icon)
                     ? <image href={item.icon} width={iw} height={ih} x={ix - iw / 2} y={iy - ih / 2 - ih / 4} />
-                    : <LibIcon x={ix - 14.5} y={iy - 17.5} icon={item.icon as IconProp} width={30} height={30} fixedWidth color={isH ? '#fafafa' : '#71717a'} />}
-                  <text x={ix} y={iy + (splitText(item.label, 15).length > 2 ? 15 : 28)} fill={isH ? '#fafafa' : '#71717a'}
+                    : <LibIcon x={ix - 14.5} y={iy - 17.5} icon={item.icon as IconProp} width={30} height={30} fixedWidth style={{ color: isH ? 'rgb(var(--accent-text-rgb))' : 'rgb(var(--accent-text-rgb) / 0.68)' }} />}
+                  <text x={ix} y={iy + (splitText(item.label, 15).length > 2 ? 15 : 28)} style={{ fill: isH ? 'rgb(var(--accent-text-rgb))' : 'rgb(var(--accent-text-rgb) / 0.68)' }}
                     textAnchor="middle" fontSize={calcFont(item.label)} fontFamily="Inter" fontWeight={isH ? '500' : '400'} pointerEvents="none">
                     {splitText(item.label, 15).map((l, li) => <tspan x={ix} dy={li === 0 ? 0 : '1.2em'} key={li}>{l}</tspan>)}
                   </text>
@@ -83,7 +83,7 @@ const RadialMenu: React.FC = () => {
           })}
           <g transform="translate(175,175)" style={{ cursor: 'pointer' }}
             onClick={async () => { if (menu.page > 1) await changePage(); else if (menu.sub) fetchNui('radialBack'); else { setVisible(false); fetchNui('radialClose'); } }}>
-            <circle r={28} fill="#fafafa" stroke="#0f0f11" strokeWidth="3" />
+            <circle r={28} style={{ fill: 'var(--accent)' }} stroke="#0f0f11" strokeWidth="3" />
           </g>
         </svg>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">

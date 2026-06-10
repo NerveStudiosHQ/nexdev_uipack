@@ -9,6 +9,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { isEnvBrowser } from './utils/misc';
 import LocaleProvider from './providers/LocaleProvider';
 import ConfigProvider from './providers/ConfigProvider';
+import UipackConfigProvider from './providers/UipackConfigProvider';
 import ErrorBoundary from './providers/errorBoundary';
 
 library.add(fas, far, fab);
@@ -29,9 +30,11 @@ createRoot(root!).render(
   <StrictMode>
     <LocaleProvider>
       <ConfigProvider>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
+        <UipackConfigProvider>
+          <ErrorBoundary>
+            <App />
+          </ErrorBoundary>
+        </UipackConfigProvider>
       </ConfigProvider>
     </LocaleProvider>
   </StrictMode>

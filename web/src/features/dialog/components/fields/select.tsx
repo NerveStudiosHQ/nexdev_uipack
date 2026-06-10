@@ -58,8 +58,8 @@ const SelectField: React.FC<Props> = (props) => {
 
   return (
     <div ref={ref} className="relative">
-      <label className="ox-label">{props.row.label}{props.row.required && <span className="text-white/70 ml-1">*</span>}</label>
-      {props.row.description && <p className="text-[12px] text-ox-text mb-1.5">{props.row.description}</p>}
+      <label className="ox-label">{props.row.label}{props.row.required && <span className="text-ox-bright/70 ml-1">*</span>}</label>
+      {props.row.description && <p className="text-[13px] text-ox-text mb-1.5">{props.row.description}</p>}
       <button ref={btnRef} type="button" className="ox-input flex items-center justify-between text-left" onClick={() => !props.row.disabled && setOpen(!open)} disabled={props.row.disabled}>
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {props.row.icon && <span className="text-ox-dim flex-shrink-0"><LibIcon icon={props.row.icon} fixedWidth /></span>}
@@ -72,11 +72,11 @@ const SelectField: React.FC<Props> = (props) => {
       </button>
       {open && createPortal(
         <div ref={popRef} className="ox-dropdown" style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight, display: 'flex', flexDirection: 'column' }}>
-          {props.row.searchable && <div className="p-2 border-b border-[rgba(255,255,255,0.06)] flex-shrink-0"><input type="text" className="ox-input text-[12px]" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
+          {props.row.searchable && <div className="p-2 border-b border-[rgba(255,255,255,0.06)] flex-shrink-0"><input type="text" className="ox-input text-[13px]" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
           <div className="overflow-y-auto flex-1">
             {filtered.map((o) => (
               <div key={o.value} className={`ox-option ${isMulti ? selVals.includes(o.value) ? 'selected' : '' : ctrl.field.value === o.value ? 'selected' : ''}`} onClick={() => toggle(o.value)}>
-                {isMulti && <span className={`inline-block w-3.5 h-3.5 mr-2 align-middle rounded-[3px] border text-center leading-[14px] text-[9px] ${selVals.includes(o.value) ? 'bg-white border-white text-[#09090b]' : 'border-[rgba(255,255,255,0.12)]'}`}>{selVals.includes(o.value) ? '✓' : ''}</span>}
+                {isMulti && <span className={`inline-block w-3.5 h-3.5 mr-2 align-middle rounded-[3px] border text-center leading-[14px] text-[10px] ${selVals.includes(o.value) ? 'bg-accent border-accent text-[#09090b]' : 'border-[rgba(255,255,255,0.12)]'}`}>{selVals.includes(o.value) ? '✓' : ''}</span>}
                 {o.label || o.value}
               </div>
             ))}

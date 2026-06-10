@@ -1,5 +1,5 @@
 import { useNuiEvent } from '../../../hooks/useNuiEvent';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ContextMenuProps } from '../../../typings';
 import ContextButton from './components/ContextButton';
 import { fetchNui } from '../../../utils/fetchNui';
@@ -7,10 +7,19 @@ import ReactMarkdown from 'react-markdown';
 import HeaderButton from './components/HeaderButton';
 import ScaleFade from '../../../transitions/ScaleFade';
 import MarkdownComponents from '../../../config/MarkdownComponents';
+import { useUipackConfig, type ContextMenuPosition } from '../../../providers/UipackConfigProvider';
+
+const posStyle: Record<ContextMenuPosition, CSSProperties> = {
+  'top-right': { top: '15%', right: '25%' },
+  'top-left': { top: '15%', left: '25%' },
+  'center-right': { top: '50%', right: '25%', transform: 'translateY(-50%)' },
+  'center-left': { top: '50%', left: '25%', transform: 'translateY(-50%)' },
+};
 
 const openMenu = (id: string | undefined) => { fetchNui<ContextMenuProps>('openContext', { id, back: true }); };
 
 const ContextMenu: React.FC = () => {
+  const { positions } = useUipackConfig();
   const [visible, setVisible] = useState(false);
   const [ctx, setCtx] = useState<ContextMenuProps>({ title: '', options: { '': { description: '', metadata: [] } } });
 
@@ -30,7 +39,7 @@ const ContextMenu: React.FC = () => {
   });
 
   return (
-    <div className="absolute top-[15%] right-[25%] w-[340px] overflow-hidden" style={{ height: 580 }}>
+    <div className="absolute w-[340px] overflow-hidden" style={{ height: 580, ...(posStyle[positions.contextMenu] || posStyle['top-right']) }}>
       <ScaleFade visible={visible}>
         <div className="bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden flex flex-col" style={{ maxHeight: 580 }}>
           {/* Header */}
@@ -39,7 +48,7 @@ const ContextMenu: React.FC = () => {
               <HeaderButton icon="chevron-left" iconSize={14} handleClick={() => openMenu(ctx.menu)} />
             )}
             <div className="flex-1 text-center px-3">
-              <span className="text-[13px] font-semibold text-ox-bright tracking-wide">
+              <span className="text-[14px] font-semibold text-ox-bright tracking-wide">
                 <ReactMarkdown components={MarkdownComponents}>{ctx.title}</ReactMarkdown>
               </span>
             </div>

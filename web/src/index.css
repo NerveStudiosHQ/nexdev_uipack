@@ -10,6 +10,17 @@
 
 html { color-scheme: normal !important; }
 
+/* Accent color — overridden at runtime from config.lua (accentColor).
+   --accent/--accent-rgb is the raw accent (fills, rings, buttons);
+   --accent-text-rgb is the brightened variant every text tier derives
+   from. The rgb triplets are space-separated for Tailwind's opacity
+   variants (text-ox-bright/70 etc.). */
+:root {
+  --accent: #fafafa;
+  --accent-rgb: 250 250 250;
+  --accent-text-rgb: 250 250 250;
+}
+
 body {
   background: none !important;
   margin: 0;
@@ -19,7 +30,7 @@ body {
   height: 100vh;
   user-select: none;
   overflow: hidden !important;
-  color: #d4d4d8;
+  color: rgb(var(--accent-text-rgb) / 0.95);
 }
 
 p { margin: 0; }
@@ -58,36 +69,36 @@ code { font-family: 'Inter', sans-serif; }
   }
 
   .ox-btn {
-    @apply px-3.5 py-1.5 text-[12px] font-medium rounded-ox transition-all duration-150 cursor-pointer;
+    @apply px-3.5 py-1.5 text-[13px] font-medium rounded-ox transition-all duration-150 cursor-pointer;
     background: rgba(255,255,255,0.05);
     border: 1px solid rgba(255,255,255,0.08);
-    color: #d4d4d8;
+    color: rgb(var(--accent-text-rgb) / 0.95);
   }
-  .ox-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.13); color: #fafafa; }
+  .ox-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.13); color: rgb(var(--accent-text-rgb)); }
   .ox-btn:active { background: rgba(255,255,255,0.06); transform: scale(0.98); }
 
   .ox-btn-primary {
     @apply ox-btn;
-    background: #fafafa;
-    border-color: #fafafa;
+    background: var(--accent);
+    border-color: var(--accent);
     color: #09090b;
   }
-  .ox-btn-primary:hover { background: #e4e4e7; border-color: #e4e4e7; color: #09090b; }
-  .ox-btn-primary:active { background: #d4d4d8; }
+  .ox-btn-primary:hover { background: rgb(var(--accent-rgb) / 0.88); border-color: rgb(var(--accent-rgb) / 0.88); color: #09090b; }
+  .ox-btn-primary:active { background: rgb(var(--accent-rgb) / 0.78); }
 
   .ox-input {
-    @apply w-full px-3 py-2 text-[13px] font-sans font-normal rounded-ox-sm transition-all duration-150 outline-none;
+    @apply w-full px-3 py-2 text-[14px] font-sans font-normal rounded-ox-sm transition-all duration-150 outline-none;
     background: #09090b;
     border: 1px solid rgba(255,255,255,0.07);
-    color: #fafafa;
+    color: rgb(var(--accent-text-rgb));
   }
-  .ox-input::placeholder { color: #52525b; }
+  .ox-input::placeholder { color: rgb(var(--accent-text-rgb) / 0.45); }
   .ox-input:focus { border-color: rgba(255,255,255,0.2); }
   .ox-input:disabled { opacity: 0.35; cursor: not-allowed; }
 
   .ox-label {
-    @apply block text-[13px] font-semibold mb-1;
-    color: #d4d4d8;
+    @apply block text-[14px] font-semibold mb-1;
+    color: rgb(var(--accent-text-rgb) / 0.95);
   }
 
   .ox-divider {
@@ -107,8 +118,8 @@ code { font-family: 'Inter', sans-serif; }
   border: 1px solid rgba(255,255,255,0.12);
 }
 .ox-checkbox:checked {
-  background: #fafafa;
-  border-color: #fafafa;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .ox-checkbox:checked::after {
   content: '';
@@ -130,7 +141,7 @@ code { font-family: 'Inter', sans-serif; }
 }
 .ox-slider::-webkit-slider-thumb {
   @apply appearance-none w-[14px] h-[14px] rounded-full cursor-pointer;
-  background: #fafafa;
+  background: var(--accent);
   box-shadow: 0 0 0 3px #09090b, 0 0 0 4px rgba(255,255,255,0.1);
 }
 
@@ -145,8 +156,8 @@ code { font-family: 'Inter', sans-serif; }
   border-radius: 10px;
 }
 .ox-option {
-  @apply px-3 py-2 text-[13px] cursor-pointer transition-colors duration-100;
-  color: #a1a1aa;
+  @apply px-3 py-2 text-[14px] cursor-pointer transition-colors duration-100;
+  color: rgb(var(--accent-text-rgb) / 0.82);
 }
-.ox-option:hover { background: rgba(255,255,255,0.04); color: #fafafa; }
-.ox-option.selected { background: rgba(255,255,255,0.06); color: #fafafa; }
+.ox-option:hover { background: rgba(255,255,255,0.04); color: rgb(var(--accent-text-rgb)); }
+.ox-option.selected { background: rgba(255,255,255,0.06); color: rgb(var(--accent-text-rgb)); }

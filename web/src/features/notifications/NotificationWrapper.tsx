@@ -7,6 +7,7 @@ import type { NotificationProps } from '../../typings';
 import MarkdownComponents from '../../config/MarkdownComponents';
 import LibIcon from '../../components/LibIcon';
 import { sanitizeStyle } from '../../utils/sanitizeStyle';
+import { useUipackConfig, accentTextColor } from '../../providers/UipackConfigProvider';
 
 const RING_R = 15.1;
 const RING_C = 2 * Math.PI * RING_R;
@@ -28,6 +29,7 @@ const exitAnim = (position: string): React.CSSProperties => {
 };
 
 const Notifications: React.FC = () => {
+  const { positions, accentColor } = useUipackConfig();
   const [toastKey, setToastKey] = useState(0);
 
   useNuiEvent<NotificationProps>('notify', (data) => {
@@ -35,7 +37,7 @@ const Notifications: React.FC = () => {
     const toastId = data.id?.toString();
     const duration = data.duration || 3000;
     let iconColor: string;
-    let position = data.position || 'top-center';
+    let position = data.position || positions.notifications;
     data.showDuration = data.showDuration !== undefined ? data.showDuration : true;
     if (toastId) setToastKey((k) => k + 1);
 
@@ -55,7 +57,7 @@ const Notifications: React.FC = () => {
         case 'error': iconColor = '#ef4444'; break;
         case 'success': iconColor = '#22c55e'; break;
         case 'warning': iconColor = '#eab308'; break;
-        default: iconColor = '#a1a1aa'; break;
+        default: iconColor = accentTextColor(accentColor).setAlpha(0.9).toRgbString(); break;
       }
     } else {
       iconColor = tinycolor(data.iconColor).toRgbString();
@@ -79,18 +81,18 @@ const Notifications: React.FC = () => {
                     <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 14 }} />
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full" style={{ background: `${iconColor}12` }}>
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full" style={{ background: tinycolor(iconColor).setAlpha(0.07).toRgbString() }}>
                     <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 13 }} />
                   </div>
                 )}
               </div>
             )}
             <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-              <span className="text-[13px] font-medium text-ox-bright leading-snug">
+              <span className="text-[14px] font-medium text-ox-bright leading-snug">
                 {data.title || (data.type === 'error' ? 'Error' : data.type === 'success' ? 'Success' : data.type === 'warning' ? 'Warning' : 'Notification')}
               </span>
               {data.description && (
-                <ReactMarkdown components={MarkdownComponents} className="text-[12px] text-ox-subtle leading-snug">
+                <ReactMarkdown components={MarkdownComponents} className="text-[13px] text-ox-subtle leading-snug">
                   {data.description}
                 </ReactMarkdown>
               )}

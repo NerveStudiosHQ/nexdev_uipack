@@ -4,6 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Configurable accent (config.lua accentColor). Defaults to white.
+        // --accent-rgb is the raw accent, used for fills (progress bars,
+        // checkboxes, rings, buttons). --accent-text-rgb is the accent as
+        // text: identical to the configured color unless it's so dark it
+        // would be illegible, in which case its lightness is lifted. The
+        // whole text ladder derives from it.
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
         ox: {
           bg: '#09090b',
           surface: '#0f0f11',
@@ -13,11 +20,11 @@ export default {
           active: '#27272b',
           border: 'rgba(255,255,255,0.07)',
           'border-light': 'rgba(255,255,255,0.12)',
-          dim: '#3f3f46',
-          muted: '#71717a',
-          subtle: '#a1a1aa',
-          text: '#d4d4d8',
-          bright: '#fafafa',
+          dim: 'rgb(var(--accent-text-rgb) / 0.45)',
+          muted: 'rgb(var(--accent-text-rgb) / 0.68)',
+          subtle: 'rgb(var(--accent-text-rgb) / 0.82)',
+          text: 'rgb(var(--accent-text-rgb) / 0.95)',
+          bright: 'rgb(var(--accent-text-rgb) / <alpha-value>)',
         },
       },
       fontFamily: {

@@ -7,8 +7,8 @@ interface Props { register: UseFormRegisterReturn; row: ITextarea; index: number
 
 const TextareaField: React.FC<Props> = ({ register, row }) => (
   <div>
-    <label className="ox-label">{row.label}{row.required && <span className="text-white/70 ml-1">*</span>}</label>
-    {row.description && <p className="text-[12px] text-ox-text mb-1.5">{row.description}</p>}
+    <label className="ox-label">{row.label}{row.required && <span className="text-ox-bright/70 ml-1">*</span>}</label>
+    {row.description && <p className="text-[13px] text-ox-text mb-1.5">{row.description}</p>}
     <div className="relative">
       {row.icon && <div className="absolute left-3 top-3 text-ox-dim"><LibIcon icon={row.icon} fixedWidth /></div>}
       <textarea {...register} defaultValue={row.default} placeholder={row.placeholder} disabled={row.disabled}

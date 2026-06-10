@@ -29,11 +29,11 @@ const AlertDialog: React.FC = () => {
           <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className={`fixed inset-0 z-50 flex ${d.centered ? 'items-center' : 'items-start pt-[15vh]'} justify-center`}>
             <div className="w-full bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden" style={{ maxWidth: sz }}>
-              <div className="px-5 pt-5 pb-3 text-[15px] font-semibold text-ox-bright">
+              <div className="px-5 pt-5 pb-3 text-[16px] font-semibold text-ox-bright">
                 <ReactMarkdown components={MarkdownComponents}>{d.header}</ReactMarkdown>
               </div>
               <div className="h-px bg-[rgba(255,255,255,0.06)]" />
-              <div className={`px-5 py-4 text-[13px] text-ox-subtle ${d.overflow ? 'max-h-[50vh] overflow-y-auto' : ''}`}>
+              <div className={`px-5 py-4 text-[14px] text-ox-subtle ${d.overflow ? 'max-h-[50vh] overflow-y-auto' : ''}`}>
                 <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ ...MarkdownComponents, img: ({ ...props }) => <img style={{ maxWidth: '100%' }} className="rounded-ox-sm" {...props} /> }}>{d.content}</ReactMarkdown>
               </div>
               <div className="h-px bg-[rgba(255,255,255,0.06)]" />

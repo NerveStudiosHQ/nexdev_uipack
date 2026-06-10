@@ -50,6 +50,16 @@ exports('isFocusKeepingInput', function()
     return IsNuiFocusKeepingInput()
 end)
 
+-- Serve config.lua (positions + accent color) to the UI. Registered directly
+-- rather than through the registerCallback export so it can never collide
+-- with the callback names ox_lib binds via the bridge.
+RegisterNUICallback('getUipackConfig', function(_, cb)
+    cb({
+        accentColor = Config.accentColor,
+        positions = Config.positions,
+    })
+end)
+
 -- Dynamic NUI callback dispatch. Handlers arrive as cross-resource function
 -- references; we bind the underlying NUI callback the first time a given
 -- name is registered, then route every invocation through the current handler.

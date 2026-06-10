@@ -21,36 +21,36 @@ const ListItem = forwardRef<Array<HTMLDivElement | null>, Props>(({ item, index,
           {typeof item.icon === 'string' && isIconUrl(item.icon) ? (
             <img src={item.icon} alt="" className="max-w-[28px] rounded" />
           ) : (
-            <LibIcon icon={item.icon as IconProp} fixedWidth style={{ fontSize: 18, color: item.iconColor || '#a1a1aa' }} animation={item.iconAnimation} />
+            <LibIcon icon={item.icon as IconProp} fixedWidth style={{ fontSize: 18, color: item.iconColor || 'rgb(var(--accent-text-rgb) / 0.68)' }} animation={item.iconAnimation} />
           )}
         </div>
       )}
       {Array.isArray(item.values) ? (
         <div className="flex items-center justify-between w-full">
           <div className="flex flex-col">
-            <span className="text-[11px] uppercase tracking-wider text-ox-muted">{item.label}</span>
-            <span className="text-[13px] text-ox-bright">{typeof item.values[scrollIndex] === 'object' ? (item.values[scrollIndex] as any).label : item.values[scrollIndex]}</span>
+            <span className="text-[12px] uppercase tracking-wider text-ox-muted">{item.label}</span>
+            <span className="text-[14px] text-ox-bright">{typeof item.values[scrollIndex] === 'object' ? (item.values[scrollIndex] as any).label : item.values[scrollIndex]}</span>
           </div>
           <div className="flex items-center gap-1 text-ox-dim">
-            <LibIcon icon="chevron-left" className="text-[11px]" />
-            <span className="text-[12px] text-ox-muted tabular-nums">{scrollIndex + 1}/{item.values.length}</span>
-            <LibIcon icon="chevron-right" className="text-[11px]" />
+            <LibIcon icon="chevron-left" className="text-[12px]" />
+            <span className="text-[13px] text-ox-muted tabular-nums">{scrollIndex + 1}/{item.values.length}</span>
+            <LibIcon icon="chevron-right" className="text-[12px]" />
           </div>
         </div>
       ) : item.checked !== undefined ? (
         <div className="flex items-center justify-between w-full">
-          <span className="text-[13px] text-ox-text">{item.label}</span>
+          <span className="text-[14px] text-ox-text">{item.label}</span>
           <CustomCheckbox checked={checked} />
         </div>
       ) : item.progress !== undefined ? (
         <div className="flex flex-col w-full gap-1.5">
-          <span className="text-[13px] text-ox-text">{item.label}</span>
+          <span className="text-[14px] text-ox-text">{item.label}</span>
           <div className="w-full h-[3px] rounded-full bg-[rgba(255,255,255,0.04)]">
-            <div className="h-full rounded-full bg-white/50 transition-all duration-300" style={{ width: `${item.progress}%` }} />
+            <div className="h-full rounded-full bg-accent/50 transition-all duration-300" style={{ width: `${item.progress}%` }} />
           </div>
         </div>
       ) : (
-        <span className="text-[13px] text-ox-text">{item.label}</span>
+        <span className="text-[14px] text-ox-text">{item.label}</span>
       )}
     </div>
   </div>

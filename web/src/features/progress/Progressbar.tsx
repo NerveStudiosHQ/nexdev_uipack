@@ -4,8 +4,16 @@ import { fetchNui } from '../../utils/fetchNui';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ProgressbarProps } from '../../typings';
 import LibIcon from '../../components/LibIcon';
+import { useUipackConfig, type ProgressBarPosition } from '../../providers/UipackConfigProvider';
+
+const posClasses: Record<ProgressBarPosition, string> = {
+  'bottom-center': 'bottom-0 h-[20%]',
+  'middle-center': 'inset-0 h-full',
+  'top-center': 'top-0 h-[20%]',
+};
 
 const Progressbar: React.FC = () => {
+  const { positions } = useUipackConfig();
   const [visible, setVisible] = React.useState(false);
   const [label, setLabel] = React.useState('');
   const [duration, setDuration] = React.useState(0);
@@ -47,7 +55,7 @@ const Progressbar: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full flex items-center justify-center absolute bottom-0" style={{ height: '20%' }}>
+    <div className={`w-full flex items-center justify-center absolute ${posClasses[positions.progressBar] || posClasses['bottom-center']}`}>
       <AnimatePresence onExitComplete={() => fetchNui('progressComplete')}>
         {visible && (
           <motion.div
@@ -66,15 +74,15 @@ const Progressbar: React.FC = () => {
                     transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                     className="flex items-center justify-center w-[28px] h-[28px] rounded-full border border-[rgba(255,255,255,0.08)]"
                   >
-                    <LibIcon icon="gear" className="text-[12px] text-ox-subtle" />
+                    <LibIcon icon="gear" className="text-[13px] text-ox-subtle" />
                   </motion.div>
-                  <span className="text-[14px] font-semibold text-white">{label}</span>
+                  <span className="text-[15px] font-semibold text-ox-bright">{label}</span>
                 </div>
                 <motion.span
                   key={percent}
                   initial={{ opacity: 0.6, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="text-[20px] font-mono font-bold text-white tracking-tight"
+                  className="text-[22px] font-mono font-bold text-ox-bright tracking-tight"
                 >
                   {percent}%
                 </motion.span>
@@ -83,7 +91,7 @@ const Progressbar: React.FC = () => {
               {/* Progress track */}
               <div className="h-[6px] rounded-full bg-[rgba(255,255,255,0.06)] overflow-hidden">
                 <motion.div
-                  className="h-full rounded-full bg-white"
+                  className="h-full rounded-full bg-accent"
                   initial={{ width: 0 }}
                   animate={{ width: `${percent}%` }}
                   transition={{ duration: 0.15, ease: 'linear' }}
@@ -93,8 +101,8 @@ const Progressbar: React.FC = () => {
               {/* Bottom info */}
               <div className="flex items-center justify-between mt-2.5">
                 <div className="flex items-center gap-1.5">
-                  <LibIcon icon="hourglass-half" className="text-[10px] text-ox-dim" animation="pulse" />
-                  <span className="text-[11px] text-ox-muted">{remaining}s remaining</span>
+                  <LibIcon icon="hourglass-half" className="text-[11px] text-ox-dim" animation="pulse" />
+                  <span className="text-[12px] text-ox-muted">{remaining}s remaining</span>
                 </div>
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -102,16 +110,16 @@ const Progressbar: React.FC = () => {
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex items-center gap-1"
                 >
-                  <span className="w-[5px] h-[5px] rounded-full bg-white" />
-                  <span className="text-[11px] text-ox-subtle">In progress</span>
+                  <span className="w-[5px] h-[5px] rounded-full bg-accent" />
+                  <span className="text-[12px] text-ox-subtle">In progress</span>
                 </motion.div>
               </div>
             </div>
 
             {/* Cancel row */}
             <div className="flex items-center justify-center gap-2 py-2.5 border-t border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.015)]">
-              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[rgba(255,255,255,0.12)] text-[10px] font-bold text-ox-subtle">X</span>
-              <span className="text-[11px] text-ox-muted">Press to cancel</span>
+              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[rgba(255,255,255,0.12)] text-[11px] font-bold text-ox-subtle">X</span>
+              <span className="text-[12px] text-ox-muted">Press to cancel</span>
             </div>
           </motion.div>
         )}

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { fetchNui } from '../../../utils/fetchNui';
 import type { MenuPosition, MenuSettings } from '../../../typings';
 import LibIcon from '../../../components/LibIcon';
+import { useUipackConfig } from '../../../providers/UipackConfigProvider';
 
 const posStyle: Record<MenuPosition, React.CSSProperties> = {
   'top-left': { top: 0, left: 0, margin: 5 },
@@ -16,7 +17,8 @@ const posStyle: Record<MenuPosition, React.CSSProperties> = {
 };
 
 const ListMenu: React.FC = () => {
-  const [menu, setMenu] = useState<MenuSettings>({ position: 'top-left', title: '', items: [] });
+  const { positions } = useUipackConfig();
+  const [menu, setMenu] = useState<MenuSettings>({ title: '', items: [] });
   const [selected, setSelected] = useState(0);
   const [visible, setVisible] = useState(false);
   const [indexStates, setIndexStates] = useState<Record<number, number>>({});
@@ -74,7 +76,7 @@ const ListMenu: React.FC = () => {
     if (!data.startItemIndex || data.startItemIndex < 0) data.startItemIndex = 0;
     else if (data.startItemIndex >= data.items.length) data.startItemIndex = data.items.length - 1;
     setSelected(data.startItemIndex);
-    if (!data.position) data.position = 'top-left';
+    if (!data.position) data.position = positions.listMenu;
     listRefs.current = [];
     setMenu(data); setVisible(true);
     const ai: Record<number, number> = {}; const ci: Record<number, boolean> = {};
@@ -94,7 +96,7 @@ const ListMenu: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute font-sans pointer-events-none" style={{ ...posStyle[menu.position || 'top-left'], width: 384 }}>
+          className="absolute font-sans pointer-events-none" style={{ ...posStyle[menu.position || positions.listMenu], width: 384 }}>
           <Header title={menu.title} />
           <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] overflow-hidden" style={{ maxHeight: 415, borderBottomLeftRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0, borderBottomRightRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0 }}
             onKeyDown={(e) => moveMenu(e)}>
@@ -110,7 +112,7 @@ const ListMenu: React.FC = () => {
           </div>
           {menu.items.length > 6 && selected !== menu.items.length - 1 && (
             <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] rounded-b-ox-lg text-center h-[24px] flex items-center justify-center">
-              <LibIcon icon="chevron-down" className="text-ox-dim text-[14px]" />
+              <LibIcon icon="chevron-down" className="text-ox-dim text-[15px]" />
             </div>
           )}
         </motion.div>

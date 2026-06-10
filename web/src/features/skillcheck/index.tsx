@@ -57,14 +57,14 @@ const SkillCheck: React.FC = () => {
             <div className="relative flex-shrink-0 flex items-center justify-center" style={{ width: 150, height: 150 }}>
               <svg width="150" height="150" viewBox="185 185 130 130">
                 <circle cx="250" cy="250" r="50" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="6" strokeDasharray={circleCircumference} />
-                <circle transform={`rotate(${sc.angle}, 250, 250)`} cx="250" cy="250" r="50" fill="none" stroke="#fafafa" strokeWidth="6" strokeLinecap="round" strokeDasharray={circleCircumference} strokeDashoffset={dashOff} />
+                <circle transform={`rotate(${sc.angle}, 250, 250)`} cx="250" cy="250" r="50" fill="none" style={{ stroke: 'var(--accent)' }} strokeWidth="6" strokeLinecap="round" strokeDasharray={circleCircumference} strokeDashoffset={dashOff} />
                 <Indicator angle={sc.angle} offset={sc.difficultyOffset}
                   multiplier={sc.difficulty === 'easy' ? 1 : sc.difficulty === 'medium' ? 1.5 : sc.difficulty === 'hard' ? 1.75 : sc.difficulty.speedMultiplier}
                   handleComplete={handleComplete} skillCheck={sc} />
               </svg>
               {/* Key in center */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex items-center justify-center w-[26px] h-[26px] rounded-[6px] bg-[#0f0f11] border border-[rgba(255,255,255,0.12)] text-[14px] font-semibold text-ox-bright">
+                <div className="flex items-center justify-center w-[26px] h-[26px] rounded-[6px] bg-[#0f0f11] border border-[rgba(255,255,255,0.12)] text-[15px] font-semibold text-ox-bright">
                   {sc.key.toUpperCase()}
                 </div>
               </div>
@@ -76,11 +76,11 @@ const SkillCheck: React.FC = () => {
             {/* Instructions */}
             <div className="flex flex-col justify-center px-4 py-3.5 gap-2.5" style={{ width: 210 }}>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-ox-bright">Skill Check</span>
+                <span className="text-[12px] font-semibold uppercase tracking-wider text-ox-bright">Skill Check</span>
                 {totalChecks > 1 && (
                   <div className="flex items-center gap-1.5">
                     {Array.from({ length: totalChecks }).map((_, i) => (
-                      <div key={i} className="w-[6px] h-[6px] rounded-full" style={{ background: i < currentCheck ? '#fafafa' : 'rgba(255,255,255,0.1)' }} />
+                      <div key={i} className="w-[6px] h-[6px] rounded-full" style={{ background: i < currentCheck ? 'var(--accent)' : 'rgba(255,255,255,0.1)' }} />
                     ))}
                   </div>
                 )}
@@ -88,23 +88,23 @@ const SkillCheck: React.FC = () => {
 
               <div className="h-px bg-[rgba(255,255,255,0.04)]" />
 
-              <span className="text-[12px] text-ox-subtle leading-snug">
-                Press <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-[rgba(255,255,255,0.06)] text-[10px] font-semibold text-ox-bright mx-0.5 align-middle">{sc.key.toUpperCase()}</span> when the indicator reaches the highlighted zone
+              <span className="text-[13px] text-ox-subtle leading-snug">
+                Press <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-[rgba(255,255,255,0.06)] text-[11px] font-semibold text-ox-bright mx-0.5 align-middle">{sc.key.toUpperCase()}</span> when the indicator reaches the highlighted zone
               </span>
 
               <div className="h-px bg-[rgba(255,255,255,0.04)]" />
 
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-ox-muted">Difficulty</span>
-                <span className="text-[11px] font-medium text-ox-text">{diffLabel}</span>
+                <span className="text-[12px] text-ox-muted">Difficulty</span>
+                <span className="text-[12px] font-medium text-ox-text">{diffLabel}</span>
               </div>
 
               {sc.keys && sc.keys.length > 1 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-ox-muted">Keys</span>
+                  <span className="text-[12px] text-ox-muted">Keys</span>
                   <div className="flex gap-1">
                     {sc.keys.map((k, i) => (
-                      <span key={i} className="px-1.5 py-0.5 rounded-[3px] bg-[rgba(255,255,255,0.05)] text-[10px] font-mono text-ox-subtle">{k.toUpperCase()}</span>
+                      <span key={i} className="px-1.5 py-0.5 rounded-[3px] bg-[rgba(255,255,255,0.05)] text-[11px] font-mono text-ox-subtle">{k.toUpperCase()}</span>
                     ))}
                   </div>
                 </div>
