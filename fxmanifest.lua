@@ -18,7 +18,10 @@ files {
     'web/build/**/*',
 }
 
-client_script 'client.lua'
-server_script 'server/version_check.lua'
+client_scripts {
+    'lua/config.lua',
+    'lua/client.lua',
+}
+server_script 'lua/server/version_check.lua'
 
 escrow_ignore {}

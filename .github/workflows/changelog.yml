@@ -111,7 +111,7 @@ jobs:
 
           # Changed files list (capped — Discord field max is 1024 chars)
           # Only show files that ship to customers — skips .github, web/src, dotfiles, etc.
-          SHIPPED='^(bridge|client|data|server|web/build)/|^(client\.lua|server\.lua|config\.lua|fxmanifest\.lua|README\.md)$'
+          SHIPPED='^(bridge|client|data|server|lua|web/build)/|^(client\.lua|server\.lua|config\.lua|fxmanifest\.lua|README\.md)$'
           if [ -z "$RANGE" ]; then
             FILES=$(git log --name-only --pretty=format: --no-merges | sort -u | grep -v '^$' | { grep -E "$SHIPPED" || true; } | head -20)
           else
