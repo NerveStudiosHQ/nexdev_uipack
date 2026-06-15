@@ -5,12 +5,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { CircleProgressbarProps } from '../../typings';
 import LibIcon from '../../components/LibIcon';
 import { useUipackConfig } from '../../providers/UipackConfigProvider';
+import { useLocales } from '../../providers/LocaleProvider';
+import { interpolate } from '../../utils/misc';
 
 const R = 34;
 const C = 2 * Math.PI * R;
 
 const CircleProgressbar: React.FC = () => {
   const { positions } = useUipackConfig();
+  const { locale } = useLocales();
   const [visible, setVisible] = React.useState(false);
   const [dur, setDur] = React.useState(0);
   const [pos, setPos] = React.useState<'middle' | 'bottom'>('middle');
@@ -78,10 +81,10 @@ const CircleProgressbar: React.FC = () => {
 
               {/* Info */}
               <div className="flex flex-col gap-1.5 min-w-[140px]">
-                <span className="text-[15px] font-semibold text-ox-bright leading-tight">{label || 'Processing'}</span>
+                <span className="text-[15px] font-semibold text-ox-bright leading-tight">{label || locale.ui.processing}</span>
                 <div className="flex items-center gap-2">
                   <LibIcon icon="hourglass-half" className="text-[11px] text-ox-dim" animation="pulse" />
-                  <span className="text-[13px] text-ox-subtle">{timeStr} remaining</span>
+                  <span className="text-[13px] text-ox-subtle">{interpolate(locale.ui.timeRemaining, { time: timeStr })}</span>
                 </div>
                 <motion.div
                   animate={{ opacity: [0.3, 0.8, 0.3] }}
@@ -89,7 +92,7 @@ const CircleProgressbar: React.FC = () => {
                   className="flex items-center gap-1.5 mt-0.5"
                 >
                   <span className="w-[5px] h-[5px] rounded-full bg-accent" />
-                  <span className="text-[12px] text-ox-subtle">In progress</span>
+                  <span className="text-[12px] text-ox-subtle">{locale.ui.inProgress}</span>
                 </motion.div>
               </div>
             </div>
@@ -97,7 +100,7 @@ const CircleProgressbar: React.FC = () => {
             {/* Cancel row */}
             <div className="flex items-center justify-center gap-2 py-2 border-t border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.015)]">
               <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[rgba(255,255,255,0.12)] text-[11px] font-bold text-ox-subtle">X</span>
-              <span className="text-[12px] text-ox-muted">Press to cancel</span>
+              <span className="text-[12px] text-ox-muted">{locale.ui.pressToCancel}</span>
             </div>
           </motion.div>
         )}

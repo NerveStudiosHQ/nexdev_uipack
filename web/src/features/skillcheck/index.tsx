@@ -4,12 +4,14 @@ import Indicator from './indicator';
 import { fetchNui } from '../../utils/fetchNui';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { GameDifficulty, SkillCheckProps } from '../../typings';
+import { useLocales } from '../../providers/LocaleProvider';
 
 export const circleCircumference = 2 * 50 * Math.PI;
 const rngAngle = (min: number, max: number) => Math.floor(Math.random() * (max - min)) + min;
 const offsets = { easy: 50, medium: 40, hard: 25 };
 
 const SkillCheck: React.FC = () => {
+  const { locale } = useLocales();
   const [visible, setVisible] = useState(false);
   const dataRef = useRef<{ difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] } | null>(null);
   const idxRef = useRef(0);
@@ -38,7 +40,12 @@ const SkillCheck: React.FC = () => {
   };
 
   const dashOff = circleCircumference - (Math.PI * 50 * sc.difficultyOffset) / 180;
-  const diffLabel = typeof sc.difficulty === 'object' ? 'Custom' : sc.difficulty.charAt(0).toUpperCase() + sc.difficulty.slice(1);
+  const diffLabel = typeof sc.difficulty === 'object'
+    ? locale.ui.difficultyCustom
+    : sc.difficulty === 'easy' ? locale.ui.difficultyEasy
+    : sc.difficulty === 'medium' ? locale.ui.difficultyMedium
+    : locale.ui.difficultyHard;
+  const [pressBefore, pressAfter] = locale.ui.skillCheckInstruction.split('{key}');
   const totalChecks = dataRef.current && Array.isArray(dataRef.current.difficulty) ? dataRef.current.difficulty.length : 1;
   const currentCheck = idxRef.current + 1;
 
@@ -76,7 +83,7 @@ const SkillCheck: React.FC = () => {
             {/* Instructions */}
             <div className="flex flex-col justify-center px-4 py-3.5 gap-2.5" style={{ width: 210 }}>
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-ox-bright">Skill Check</span>
+                <span className="text-[12px] font-semibold uppercase tracking-wider text-ox-bright">{locale.ui.skillCheck}</span>
                 {totalChecks > 1 && (
                   <div className="flex items-center gap-1.5">
                     {Array.from({ length: totalChecks }).map((_, i) => (
@@ -89,19 +96,19 @@ const SkillCheck: React.FC = () => {
               <div className="h-px bg-[rgba(255,255,255,0.04)]" />
 
               <span className="text-[13px] text-ox-subtle leading-snug">
-                Press <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-[rgba(255,255,255,0.06)] text-[11px] font-semibold text-ox-bright mx-0.5 align-middle">{sc.key.toUpperCase()}</span> when the indicator reaches the highlighted zone
+                {pressBefore}<span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-[rgba(255,255,255,0.06)] text-[11px] font-semibold text-ox-bright mx-0.5 align-middle">{sc.key.toUpperCase()}</span>{pressAfter}
               </span>
 
               <div className="h-px bg-[rgba(255,255,255,0.04)]" />
 
               <div className="flex items-center justify-between">
-                <span className="text-[12px] text-ox-muted">Difficulty</span>
+                <span className="text-[12px] text-ox-muted">{locale.ui.difficulty}</span>
                 <span className="text-[12px] font-medium text-ox-text">{diffLabel}</span>
               </div>
 
               {sc.keys && sc.keys.length > 1 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] text-ox-muted">Keys</span>
+                  <span className="text-[12px] text-ox-muted">{locale.ui.keys}</span>
                   <div className="flex gap-1">
                     {sc.keys.map((k, i) => (
                       <span key={i} className="px-1.5 py-0.5 rounded-[3px] bg-[rgba(255,255,255,0.05)] text-[11px] font-mono text-ox-subtle">{k.toUpperCase()}</span>

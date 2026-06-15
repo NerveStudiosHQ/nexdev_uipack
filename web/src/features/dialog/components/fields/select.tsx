@@ -4,10 +4,12 @@ import { ISelect } from '../../../../typings';
 import { Control, useController } from 'react-hook-form';
 import { FormValues } from '../../InputDialog';
 import LibIcon from '../../../../components/LibIcon';
+import { useLocales } from '../../../../providers/LocaleProvider';
 
 interface Props { row: ISelect; index: number; control: Control<FormValues>; }
 
 const SelectField: React.FC<Props> = (props) => {
+  const { locale } = useLocales();
   const ctrl = useController({ name: `test.${props.index}.value`, control: props.control, rules: { required: props.row.required } });
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -64,15 +66,15 @@ const SelectField: React.FC<Props> = (props) => {
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {props.row.icon && <span className="text-ox-dim flex-shrink-0"><LibIcon icon={props.row.icon} fixedWidth /></span>}
           <span className={`truncate ${(isMulti ? selVals.length === 0 : !ctrl.field.value) ? 'text-ox-dim' : 'text-ox-bright'}`}>
-            {isMulti ? selVals.length > 0 ? selVals.map((v) => props.row.options.find((o) => o.value === v)?.label || v).join(', ') : props.row.placeholder || 'Select...'
-              : props.row.options.find((o) => o.value === ctrl.field.value)?.label || ctrl.field.value || props.row.placeholder || 'Select...'}
+            {isMulti ? selVals.length > 0 ? selVals.map((v) => props.row.options.find((o) => o.value === v)?.label || v).join(', ') : props.row.placeholder || locale.ui.select
+              : props.row.options.find((o) => o.value === ctrl.field.value)?.label || ctrl.field.value || props.row.placeholder || locale.ui.select}
           </span>
         </div>
         <LibIcon icon="chevron-down" className={`text-ox-dim transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && createPortal(
         <div ref={popRef} className="ox-dropdown" style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight, display: 'flex', flexDirection: 'column' }}>
-          {props.row.searchable && <div className="p-2 border-b border-[rgba(255,255,255,0.06)] flex-shrink-0"><input type="text" className="ox-input text-[13px]" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
+          {props.row.searchable && <div className="p-2 border-b border-[rgba(255,255,255,0.06)] flex-shrink-0"><input type="text" className="ox-input text-[13px]" placeholder={locale.ui.search} value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
           <div className="overflow-y-auto flex-1">
             {filtered.map((o) => (
               <div key={o.value} className={`ox-option ${isMulti ? selVals.includes(o.value) ? 'selected' : '' : ctrl.field.value === o.value ? 'selected' : ''}`} onClick={() => toggle(o.value)}>
@@ -81,7 +83,7 @@ const SelectField: React.FC<Props> = (props) => {
               </div>
             ))}
           </div>
-          {props.row.clearable && (ctrl.field.value || selVals.length > 0) && <div className="ox-option text-ox-dim border-t border-[rgba(255,255,255,0.06)] text-center flex-shrink-0" onClick={() => { ctrl.field.onChange(isMulti ? [] : null); setOpen(false); }}>Clear</div>}
+          {props.row.clearable && (ctrl.field.value || selVals.length > 0) && <div className="ox-option text-ox-dim border-t border-[rgba(255,255,255,0.06)] text-center flex-shrink-0" onClick={() => { ctrl.field.onChange(isMulti ? [] : null); setOpen(false); }}>{locale.ui.clear}</div>}
         </div>,
         document.body
       )}

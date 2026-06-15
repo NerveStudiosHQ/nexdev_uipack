@@ -9,6 +9,20 @@
 Config = {
 
     --[[
+        Language.
+
+        Picks which locales/<code>.json file the UI loads its own text from
+        (dialog buttons, the radial "More..." entry). 'en' and 'es' ship with
+        the pack.
+
+        Speak another language? Copy locales/en.json to locales/<code>.json,
+        translate the values, set this to that <code>, and restart. Locale
+        files are plain JSON and stay fully editable — they are never part of
+        the escrowed bundle. An unknown or broken file falls back to English.
+    ]]
+    locale = 'en',
+
+    --[[
         Accent color.
 
         All UI text and highlight elements derive from this color: bright

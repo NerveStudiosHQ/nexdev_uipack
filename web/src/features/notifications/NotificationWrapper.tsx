@@ -8,6 +8,7 @@ import MarkdownComponents from '../../config/MarkdownComponents';
 import LibIcon from '../../components/LibIcon';
 import { sanitizeStyle } from '../../utils/sanitizeStyle';
 import { useUipackConfig, accentTextColor } from '../../providers/UipackConfigProvider';
+import { useLocales } from '../../providers/LocaleProvider';
 
 const RING_R = 15.1;
 const RING_C = 2 * Math.PI * RING_R;
@@ -30,6 +31,7 @@ const exitAnim = (position: string): React.CSSProperties => {
 
 const Notifications: React.FC = () => {
   const { positions, accentColor } = useUipackConfig();
+  const { locale } = useLocales();
   const [toastKey, setToastKey] = useState(0);
 
   useNuiEvent<NotificationProps>('notify', (data) => {
@@ -89,7 +91,7 @@ const Notifications: React.FC = () => {
             )}
             <div className="flex flex-col gap-0.5 min-w-0 flex-1">
               <span className="text-[14px] font-medium text-ox-bright leading-snug">
-                {data.title || (data.type === 'error' ? 'Error' : data.type === 'success' ? 'Success' : data.type === 'warning' ? 'Warning' : 'Notification')}
+                {data.title || (data.type === 'error' ? locale.ui.notifyError : data.type === 'success' ? locale.ui.notifySuccess : data.type === 'warning' ? locale.ui.notifyWarning : locale.ui.notifyInfo)}
               </span>
               {data.description && (
                 <ReactMarkdown components={MarkdownComponents} className="text-[13px] text-ox-subtle leading-snug">

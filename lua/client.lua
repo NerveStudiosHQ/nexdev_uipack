@@ -60,6 +60,98 @@ RegisterNUICallback('getUipackConfig', function(_, cb)
     })
 end)
 
+-- ---------------------------------------------------------------------------
+-- Locale
+--
+-- Text the UI renders on its own (dialog buttons, the radial "More..." entry)
+-- is translated from locales/<code>.json, selected by Config.locale. en.json
+-- and es.json ship with the pack; buyers can drop in their own <code>.json and
+-- point Config.locale at it. These files are plain JSON and never escrowed.
+-- ---------------------------------------------------------------------------
+
+-- English baseline. Doubles as the fallback locale and is merged under every
+-- loaded locale, so a key a translation forgets to set never renders blank.
+-- Keep these keys in sync with locales/en.json (the "ui" block).
+local DEFAULT_LOCALE = {
+    language = 'English',
+    ui = {
+        cancel                = 'Cancel',
+        confirm               = 'Confirm',
+        close                 = 'Close',
+        more                  = 'More...',
+        select                = 'Select...',
+        search                = 'Search...',
+        clear                 = 'Clear',
+        dateTo                = 'to',
+        inProgress            = 'In progress',
+        pressToCancel         = 'Press to cancel',
+        timeRemaining         = '{time} remaining',
+        processing            = 'Processing',
+        skillCheck            = 'Skill Check',
+        skillCheckInstruction = 'Press {key} when the indicator reaches the highlighted zone',
+        difficulty            = 'Difficulty',
+        difficultyEasy        = 'Easy',
+        difficultyMedium      = 'Medium',
+        difficultyHard        = 'Hard',
+        difficultyCustom      = 'Custom',
+        keys                  = 'Keys',
+        notifyError           = 'Error',
+        notifySuccess         = 'Success',
+        notifyWarning         = 'Warning',
+        notifyInfo            = 'Notification',
+    },
+}
+
+local function readLocaleFile(code)
+    if type(code) ~= 'string' or code == '' then return nil end
+
+    local raw = LoadResourceFile(GetCurrentResourceName(), ('locales/%s.json'):format(code))
+    if not raw then return nil end
+
+    local ok, data = pcall(json.decode, raw)
+    if not ok or type(data) ~= 'table' then
+        print(('[nex_uipack] locales/%s.json is not valid JSON; ignoring.'):format(code))
+        return nil
+    end
+
+    return data
+end
+
+-- Resolve Config.locale into a complete locale table, falling back to English
+-- for an unknown/broken file and for any individual missing key.
+local function buildLocale()
+    local requested = Config.locale or 'en'
+    local data = readLocaleFile(requested)
+
+    if not data and requested ~= 'en' then
+        print(('[nex_uipack] locale "%s" not found; using English.'):format(requested))
+        data = readLocaleFile('en')
+    end
+
+    data = data or {}
+    local ui = type(data.ui) == 'table' and data.ui or {}
+
+    -- Fill every key from the loaded file, falling back to English for any the
+    -- translation leaves out (or leaves blank), so the UI never renders empty.
+    local resolved = {}
+    for key, fallback in pairs(DEFAULT_LOCALE.ui) do
+        local value = ui[key]
+        resolved[key] = (type(value) == 'string' and value ~= '') and value or fallback
+    end
+
+    return {
+        language = data.language or DEFAULT_LOCALE.language,
+        ui = resolved,
+    }
+end
+
+-- The UI fires this once on mount (App.tsx -> fetchNui('init')). Push the
+-- active locale; the UI's LocaleProvider listens for the setLocale event.
+RegisterNUICallback('init', function(_, cb)
+    SendNUIMessage({ action = 'setLocale', data = buildLocale() })
+    cb('ok')
+end)
+
 -- Dynamic NUI callback dispatch. Handlers arrive as cross-resource function
 -- references; we bind the underlying NUI callback the first time a given
 -- name is registered, then route every invocation through the current handler.

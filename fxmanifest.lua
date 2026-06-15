@@ -5,7 +5,7 @@ game 'gta5'
 
 name 'nex_uipack'
 author 'NEX Development | Donk'
-version '1.0.2'
+version '1.0.3'
 description 'Redesigned UI pack for ox_lib. Owns the NUI iframe and bridges Lua<->UI traffic through ox_lib.'
 
 dependency 'ox_lib'
@@ -15,6 +15,7 @@ ui_page 'web/build/index.html'
 files {
     'web/build/index.html',
     'web/build/**/*',
+    'locales/*.json',
 }
 
 client_scripts {
