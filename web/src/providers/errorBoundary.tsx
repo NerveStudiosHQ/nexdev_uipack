@@ -11,8 +11,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(error, info)
-    this.setState({ hasError: false });
+    // Log only. Do NOT reset hasError back to false here: if a child throws on
+    // every render, resetting re-renders it immediately and it throws again,
+    // turning one render error into an infinite loop (React #185). Stay on the
+    // fallback until the page reloads.
+    console.error(error, info);
   }
 
   render() {

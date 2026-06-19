@@ -146,9 +146,17 @@ local function buildLocale()
 end
 
 -- The UI fires this once on mount (App.tsx -> fetchNui('init')). Push the
--- active locale; the UI's LocaleProvider listens for the setLocale event.
+-- active locale on our OWN action name.
+--
+-- We deliberately do NOT reuse the plain 'setLocale' action: ox_lib's own
+-- client sends `setLocale` too, and because this resource owns the NUI iframe
+-- ox_lib's message is rerouted here through the bridge. That payload carries
+-- ox_lib's locale (only a handful of keys, in ox_lib's configured language) and
+-- would clobber the locale we serve from locales/<code>.json — leaving the UI
+-- stuck on ox_lib's language and missing keys. Listening on 'setUipackLocale'
+-- instead means ox_lib's setLocale is ignored and Config.locale is authoritative.
 RegisterNUICallback('init', function(_, cb)
-    SendNUIMessage({ action = 'setLocale', data = buildLocale() })
+    SendNUIMessage({ action = 'setUipackLocale', data = buildLocale() })
     cb('ok')
 end)
 

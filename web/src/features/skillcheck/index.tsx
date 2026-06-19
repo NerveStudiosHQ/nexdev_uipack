@@ -45,7 +45,7 @@ const SkillCheck: React.FC = () => {
     : sc.difficulty === 'easy' ? locale.ui.difficultyEasy
     : sc.difficulty === 'medium' ? locale.ui.difficultyMedium
     : locale.ui.difficultyHard;
-  const [pressBefore, pressAfter] = locale.ui.skillCheckInstruction.split('{key}');
+  const [pressBefore, pressAfter] = (locale.ui.skillCheckInstruction ?? '').split('{key}');
   const totalChecks = dataRef.current && Array.isArray(dataRef.current.difficulty) ? dataRef.current.difficulty.length : 1;
   const currentCheck = idxRef.current + 1;
 

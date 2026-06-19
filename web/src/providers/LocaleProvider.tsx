@@ -77,7 +77,7 @@ const English: Locale = {
   },
 };
 
-debugData([{ action: 'setLocale', data: English }]);
+debugData([{ action: 'setUipackLocale', data: English }]);
 
 interface LocaleContextValue {
   locale: Locale;
@@ -86,10 +86,24 @@ interface LocaleContextValue {
 
 const LocaleCtx = createContext<LocaleContextValue | null>(null);
 
+// Merge an incoming locale payload onto the English baseline so `locale.ui` is
+// ALWAYS complete. The UI reads locale keys directly in render (e.g. SkillCheck
+// does `locale.ui.skillCheckInstruction.split('{key}')` on every render), so a
+// payload missing a key would throw on every render, which the error boundary
+// turns into an infinite re-render loop (React #185) that crashes the pack.
+const mergeLocale = (data: Partial<Locale> | null | undefined): Locale => ({
+  language: typeof data?.language === 'string' ? data.language : English.language,
+  ui: { ...English.ui, ...(data && typeof data.ui === 'object' ? data.ui : null) },
+});
+
 const LocaleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [locale, setLocale] = useState<Locale>(English);
 
-  useNuiEvent('setLocale', async (data: Locale) => setLocale(data));
+  // Listen on 'setUipackLocale', NOT the plain 'setLocale' that ox_lib also
+  // emits — ox_lib's message is rerouted into this iframe by the bridge and
+  // would otherwise overwrite the locale our own Lua serves from
+  // locales/<code>.json. See lua/client.lua for the matching sender.
+  useNuiEvent('setUipackLocale', (data: Partial<Locale>) => setLocale(mergeLocale(data)));
 
   return <LocaleCtx.Provider value={{ locale, setLocale }}>{children}</LocaleCtx.Provider>;
 };
