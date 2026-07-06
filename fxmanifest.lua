@@ -4,7 +4,7 @@ lua54 'yes'
 game 'gta5'
 
 name 'nex_uipack'
-author 'NEX Development | Donk'
+author 'NEX.dev (donk & wreckz)'
 version '1.0.4'
 description 'Redesigned UI pack for ox_lib. Owns the NUI iframe and bridges Lua<->UI traffic through ox_lib.'
 
