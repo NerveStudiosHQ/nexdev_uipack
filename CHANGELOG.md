@@ -10,24 +10,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
 > workflow tags the version, pulls these notes via `detect-version-bump.mjs`
 > (`curatedNotes()`), and posts them to Discord. With no matching section it falls
 > back to auto-generated notes parsed from commit messages.
+>
+> Formatting rules for Discord: structure each version with `### Added` /
+> `### Changed` / `### Fixed` / `### Notes` subheadings — the Discord embed
+> renders exactly those blocks. Keep each bullet on ONE line (no 80-column
+> hard wrapping): Discord renders raw newlines literally.
 
 ## v1.1.0
 
-A full visual refresh across the entire pack.
-
-- Cleaner, more refined dark theme applied consistently to every component —
-  context menu, list menu, dialogs, notifications, progress bars, TextUI,
-  skill check, and radial menu.
-- Sharper, higher-quality icons across the whole UI, including redesigned
-  notification status icons and crisper checkbox marks.
-- Menus and dialogs now render as one connected surface for a cleaner,
-  more modern look.
+### Changed
+- Complete visual refresh: a cleaner, more refined dark theme applied consistently across every component — context menu, list menu, dialogs, notifications, progress bars, TextUI, skill check, and radial menu.
+- Sharper, higher-quality icons across the whole UI, including redesigned notification status icons and crisper checkbox marks.
+- Menus and dialogs now render as one connected surface for a cleaner, more modern look.
 - Removed panel drop shadows that could render poorly in-game.
-- Default accent color is now white (`#fafafa`); fully configurable in
-  `config.lua` as before.
+- Default accent color is now white (`#fafafa`) — fully configurable in `config.lua` as before.
 
-No breaking changes — all events, exports, and script-facing behavior are
-unchanged.
+### Notes
+- No breaking changes — all events, exports, and script-facing behavior are unchanged.
+- The UI bundle was fully rebuilt; replace the entire resource folder when updating.
 
 ## v1.0.4
 

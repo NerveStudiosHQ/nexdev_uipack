@@ -3,6 +3,12 @@ name: Announce Release on Discord
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to (re-)announce, e.g. v1.1.0'
+        required: true
+        type: string
 
 jobs:
   notify:
@@ -20,6 +26,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      # Release events carry the release in the event payload; manual dispatch
+      # looks it up instead, so any existing tag can be re-announced (e.g.
+      # after fixing the announcement pipeline).
+      - name: Resolve release info
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,name,body,url,publishedAt > rel.json
+          {
+            echo "tag=$(jq -r .tagName rel.json)"
+            echo "name=$(jq -r '.name // .tagName' rel.json)"
+            echo "url=$(jq -r .url rel.json)"
+            echo "published_at=$(jq -r .publishedAt rel.json)"
+            echo "body<<NEX_RELEASE_BODY_EOF"
+            jq -r '.body // ""' rel.json
+            echo "NEX_RELEASE_BODY_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Post release announcement
         env:
@@ -45,9 +72,9 @@ jobs:
           REPO_OWNER:          ${{ github.repository_owner }}
           REPO_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
-          RELEASE_TAG:          ${{ github.event.release.tag_name }}
-          RELEASE_NAME:         ${{ github.event.release.name }}
-          RELEASE_BODY:         ${{ github.event.release.body }}
-          RELEASE_URL:          ${{ github.event.release.html_url }}
-          RELEASE_PUBLISHED_AT: ${{ github.event.release.published_at }}
+          RELEASE_TAG:          ${{ steps.rel.outputs.tag }}
+          RELEASE_NAME:         ${{ steps.rel.outputs.name }}
+          RELEASE_BODY:         ${{ steps.rel.outputs.body }}
+          RELEASE_URL:          ${{ steps.rel.outputs.url }}
+          RELEASE_PUBLISHED_AT: ${{ steps.rel.outputs.published_at }}
         run: node .github/scripts/build-discord-payload.mjs

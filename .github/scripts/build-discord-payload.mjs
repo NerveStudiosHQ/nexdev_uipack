@@ -101,6 +101,32 @@ function fmtDate(iso) {
     { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+// Discord renders raw newlines literally, so 80-column hard-wrapped changelog
+// text would break mid-sentence. Rejoin soft-wrapped continuation lines;
+// blank lines, bullets, numbered items, headings, quotes, tables, and fenced
+// code blocks keep their breaks.
+function unwrapSoftBreaks(text) {
+  const isBlockStart = (l) =>
+    l.trim() === '' || /^\s*([-*+]\s|\d+[.)]\s|#{1,6}\s|>|\|)/.test(l);
+  const out = [];
+  let inFence = false;
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trimEnd();
+    if (/^\s*```/.test(line)) { inFence = !inFence; out.push(line); continue; }
+    if (inFence || !out.length || out[out.length - 1].trim() === '' || isBlockStart(line)) {
+      out.push(line);
+    } else {
+      out[out.length - 1] += ' ' + line.trim();
+    }
+  }
+  return out.join('\n');
+}
+
+// Components V2 caps total text across the message at ~4000 chars; leave
+// headroom for the metadata/files/buttons blocks.
+const truncate = (s, max) =>
+  s.length <= max ? s : s.slice(0, max - 1).trimEnd() + '…';
+
 const sections = parseSections(RELEASE_BODY);
 const bannerUrl = detectBanner();
 const changedFilesText = sections.files?.trim() || autoChangedFiles();
@@ -132,10 +158,19 @@ if (bannerUrl) {
 }
 
 const blocks = [];
-if (sections.added)   blocks.push(`### 🟢 Added\n${sections.added}`);
-if (sections.changed) blocks.push(`### 🟡 Changed\n${sections.changed}`);
-if (sections.fixed)   blocks.push(`### 🔴 Fixed\n${sections.fixed}`);
-if (blocks.length) container.push({ type: 10, content: blocks.join('\n\n') });
+if (sections.added)   blocks.push(`### 🟢 Added\n${unwrapSoftBreaks(sections.added)}`);
+if (sections.changed) blocks.push(`### 🟡 Changed\n${unwrapSoftBreaks(sections.changed)}`);
+if (sections.fixed)   blocks.push(`### 🔴 Fixed\n${unwrapSoftBreaks(sections.fixed)}`);
+if (blocks.length) {
+  container.push({ type: 10, content: truncate(blocks.join('\n\n'), 2800) });
+} else if (!sections.notes && !sections.files && RELEASE_BODY.trim()) {
+  // Curated notes without the recognized Added/Changed/Fixed/Notes headings —
+  // post the body whole instead of silently dropping the changelog.
+  container.push({
+    type: 10,
+    content: truncate(`### 📝 What's New\n${unwrapSoftBreaks(RELEASE_BODY).trim()}`, 2800),
+  });
+}
 
 if (changedFilesText) {
   container.push({
@@ -145,7 +180,7 @@ if (changedFilesText) {
 }
 
 if (sections.notes) {
-  container.push({ type: 10, content: `### 📝 Notes\n${sections.notes}` });
+  container.push({ type: 10, content: truncate(`### 📝 Notes\n${unwrapSoftBreaks(sections.notes)}`, 800) });
 }
 
 const buttons = [];
@@ -170,12 +205,14 @@ if (rawPingIds.length) {
   // those tokens here. We also fetch the channel's guild ID so a role ID that
   // happens to equal the guild ID (which IS the @everyone role) is dropped too.
   let guildId = null;
-  try {
-    const cr = await fetch(`https://discord.com/api/v10/channels/${CHANNEL_ID}`, {
-      headers: { 'Authorization': `Bot ${TOKEN}` },
-    });
-    if (cr.ok) guildId = (await cr.json()).guild_id || null;
-  } catch { /* fall back to plain role mentions */ }
+  if (!env.DRY_RUN) {
+    try {
+      const cr = await fetch(`https://discord.com/api/v10/channels/${CHANNEL_ID}`, {
+        headers: { 'Authorization': `Bot ${TOKEN}` },
+      });
+      if (cr.ok) guildId = (await cr.json()).guild_id || null;
+    } catch { /* fall back to plain role mentions */ }
+  }
 
   const roleMentionIds = [];
   const tokens = [];
@@ -199,6 +236,12 @@ if (rawPingIds.length) {
     // those strings into the content; `roles` whitelists exactly the IDs above.
     payload.allowed_mentions = { parse: [], roles: roleMentionIds };
   }
+}
+
+if (env.DRY_RUN) {
+  console.log('DRY_RUN — payload not sent:');
+  console.log(JSON.stringify(payload, null, 2));
+  process.exit(0);
 }
 
 const res = await fetch(`https://discord.com/api/v10/channels/${CHANNEL_ID}/messages`, {
