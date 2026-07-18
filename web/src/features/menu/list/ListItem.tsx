@@ -10,7 +10,7 @@ interface Props { item: MenuItem; index: number; scrollIndex: number; checked: b
 const ListItem = forwardRef<Array<HTMLDivElement | null>, Props>(({ item, index, scrollIndex, checked }, ref) => (
   <div
     tabIndex={index}
-    className="h-[56px] outline-none transition-colors duration-100 border-b border-[rgba(255,255,255,0.04)] last:border-b-0 focus:bg-[rgba(255,255,255,0.05)]"
+    className="h-[56px] outline-none transition-colors duration-100 border-b border-[#25262b] last:border-b-0 focus:bg-[#25262b]"
     style={{ scrollMargin: 8 }}
     key={`item-${index}`}
     ref={(el: HTMLDivElement) => { if (ref) (ref as any).current = [...(ref as any).current, el]; }}
@@ -45,8 +45,8 @@ const ListItem = forwardRef<Array<HTMLDivElement | null>, Props>(({ item, index,
       ) : item.progress !== undefined ? (
         <div className="flex flex-col w-full gap-1.5">
           <span className="text-[14px] text-ox-text">{item.label}</span>
-          <div className="w-full h-[3px] rounded-full bg-[rgba(255,255,255,0.04)]">
-            <div className="h-full rounded-full bg-accent/50 transition-all duration-300" style={{ width: `${item.progress}%` }} />
+          <div className="w-full h-[3px] rounded-full bg-[#373a40]">
+            <div className="h-full rounded-full bg-accent/[0.85] transition-all duration-300" style={{ width: `${item.progress}%` }} />
           </div>
         </div>
       ) : (

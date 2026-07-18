@@ -11,19 +11,23 @@ export default {
         // would be illegible, in which case its lightness is lifted. The
         // whole text ladder derives from it.
         accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+        // Mantine dark scale (matches the nex_watermark admin panel):
+        // dark.8 #141517 headers/tracks · dark.7 #1a1b1e panel bodies ·
+        // dark.6 #25262b surfaces/inputs · dark.5 #2c2e33 dividers/hover ·
+        // dark.4 #373a40 control borders
         ox: {
-          bg: '#09090b',
-          surface: '#0f0f11',
-          card: '#141416',
-          elevated: '#1a1a1d',
-          hover: '#1f1f23',
-          active: '#27272b',
-          border: 'rgba(255,255,255,0.07)',
-          'border-light': 'rgba(255,255,255,0.12)',
-          dim: 'rgb(var(--accent-text-rgb) / 0.45)',
-          muted: 'rgb(var(--accent-text-rgb) / 0.68)',
-          subtle: 'rgb(var(--accent-text-rgb) / 0.82)',
-          text: 'rgb(var(--accent-text-rgb) / 0.95)',
+          bg: '#141517',
+          surface: '#1a1b1e',
+          card: '#25262b',
+          elevated: '#2c2e33',
+          hover: '#2c2e33',
+          active: '#373a40',
+          border: '#2c2e33',
+          'border-light': '#373a40',
+          dim: 'rgb(var(--accent-text-rgb) / 0.55)',
+          muted: 'rgb(var(--accent-text-rgb) / 0.66)',
+          subtle: 'rgb(var(--accent-text-rgb) / 0.78)',
+          text: 'rgb(var(--accent-text-rgb) / 0.85)',
           bright: 'rgb(var(--accent-text-rgb) / <alpha-value>)',
         },
       },
@@ -32,8 +36,8 @@ export default {
         mono: ['Inter', 'sans-serif'],
       },
       borderRadius: {
-        ox: '10px',
-        'ox-lg': '14px',
+        ox: '8px',
+        'ox-lg': '12px',
         'ox-sm': '6px',
       },
       animation: {

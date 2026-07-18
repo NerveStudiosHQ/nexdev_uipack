@@ -18,8 +18,8 @@ const ContextButton: React.FC<{ option: [string, Option]; isLast?: boolean }> = 
   return (
     <div className="relative">
       <button
-        className={`w-full text-left transition-colors duration-100 ${!isLast ? 'border-b border-[rgba(255,255,255,0.04)]' : ''} ${btn.disabled ? 'opacity-30 cursor-not-allowed' : btn.readOnly ? 'cursor-default' : 'cursor-pointer'}`}
-        style={{ background: hovered && !btn.readOnly && !btn.disabled ? 'rgba(255,255,255,0.03)' : 'transparent' }}
+        className={`w-full text-left transition-colors duration-100 ${!isLast ? 'border-b border-[#25262b]' : ''} ${btn.disabled ? 'opacity-30 cursor-not-allowed' : btn.readOnly ? 'cursor-default' : 'cursor-pointer'}`}
+        style={{ background: hovered && !btn.readOnly && !btn.disabled ? '#25262b' : 'transparent' }}
         onClick={() => !btn.disabled && !btn.readOnly ? (btn.menu ? openMenu(btn.menu) : clickContext(key)) : null}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -49,8 +49,8 @@ const ContextButton: React.FC<{ option: [string, Option]; isLast?: boolean }> = 
               </span>
             )}
             {btn.progress !== undefined && (
-              <div className={`w-full h-[3px] rounded-full bg-[rgba(255,255,255,0.04)] mt-1.5 mr-2 ${btn.icon ? 'ml-[34px]' : ''}`}>
-                <div className="h-full rounded-full bg-accent/50 transition-all duration-300" style={{ width: `${btn.progress}%` }} />
+              <div className={`w-full h-[3px] rounded-full bg-[#373a40] mt-1.5 mr-2 ${btn.icon ? 'ml-[34px]' : ''}`}>
+                <div className="h-full rounded-full bg-accent/[0.85] transition-all duration-300" style={{ width: `${btn.progress}%` }} />
               </div>
             )}
           </div>
@@ -61,15 +61,15 @@ const ContextButton: React.FC<{ option: [string, Option]; isLast?: boolean }> = 
       </button>
 
       {hovered && !btn.disabled && (btn.metadata || btn.image) && (
-        <div className="absolute left-full top-0 ml-2 z-50 max-w-[250px] w-fit bg-[#141416] border border-[rgba(255,255,255,0.08)] rounded-ox overflow-hidden">
+        <div className="absolute left-full top-0 ml-2 z-50 max-w-[250px] w-fit bg-ox-card border border-[#373a40] rounded-ox overflow-hidden">
           <div className="p-3 text-[13px] text-ox-text space-y-1">
             {btn.image && <img src={btn.image} className="w-full rounded-ox-sm mb-2" alt="" />}
             {Array.isArray(btn.metadata) ? btn.metadata.map((m: any, i: number) => (
               <div key={i}>
                 <span className="text-ox-subtle">{typeof m === 'string' ? m : `${m.label}: ${m?.value ?? ''}`}</span>
                 {typeof m === 'object' && m.progress !== undefined && (
-                  <div className="w-full h-[2px] rounded-full bg-[rgba(255,255,255,0.04)] mt-1">
-                    <div className="h-full rounded-full bg-accent/40" style={{ width: `${m.progress}%` }} />
+                  <div className="w-full h-[2px] rounded-full bg-[#373a40] mt-1">
+                    <div className="h-full rounded-full bg-accent/[0.85]" style={{ width: `${m.progress}%` }} />
                   </div>
                 )}
               </div>

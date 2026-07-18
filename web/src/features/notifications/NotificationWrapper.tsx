@@ -1,5 +1,7 @@
 import { useNuiEvent } from '../../hooks/useNuiEvent';
 import { toast, Toaster } from 'react-hot-toast';
+import { IoCheckmarkCircle, IoCloseCircle, IoWarning, IoInformationCircle } from 'react-icons/io5';
+import type { IconType } from 'react-icons';
 import ReactMarkdown from 'react-markdown';
 import React, { useState } from 'react';
 import tinycolor from 'tinycolor2';
@@ -29,6 +31,21 @@ const exitAnim = (position: string): React.CSSProperties => {
   return { ...base, animationName: 'notif-exit-down' };
 };
 
+// Default notification icons: Ionicons FILLED status set from react-icons —
+// solid badge-style glyphs (filled circle-check/-close, filled warning
+// triangle, filled info circle), statically imported so they're tree-shaken.
+const STATUS_ICON: Record<string, IconType> = {
+  success: IoCheckmarkCircle,
+  error: IoCloseCircle,
+  warning: IoWarning,
+};
+
+const StatusIcon: React.FC<{ type?: string; color: string; size: number }> = ({ type, color, size }) => {
+  // Cast: react-icons' IconType JSX signature clashes with @types/react 18.0.x.
+  const Icon = ((type && STATUS_ICON[type]) || IoInformationCircle) as unknown as React.FC<Record<string, unknown>>;
+  return <Icon size={size} color={color} style={{ display: 'block' }} />;
+};
+
 const Notifications: React.FC = () => {
   const { positions, accentColor } = useUipackConfig();
   const { locale } = useLocales();
@@ -45,11 +62,15 @@ const Notifications: React.FC = () => {
 
     switch (position) { case 'top': position = 'top-center'; break; case 'bottom': position = 'bottom-center'; break; }
 
+    // No custom icon from the script → render the filled StatusBadge for
+    // the type instead of a font icon. data.icon still gets a name so the
+    // render gate below stays truthy.
+    const defaultIcon = !data.icon;
     if (!data.icon) {
       switch (data.type) {
-        case 'error': data.icon = 'circle-xmark'; break;
-        case 'success': data.icon = 'circle-check'; break;
-        case 'warning': data.icon = 'circle-exclamation'; break;
+        case 'error': data.icon = 'xmark'; break;
+        case 'success': data.icon = 'check'; break;
+        case 'warning': data.icon = 'triangle-exclamation'; break;
         default: data.icon = 'circle-info'; break;
       }
     }
@@ -68,7 +89,7 @@ const Notifications: React.FC = () => {
     toast.custom(
       (t) => (
         <div
-          className="w-[340px] bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden"
+          className="w-[340px] bg-ox-surface border border-ox-border rounded-ox-lg overflow-hidden"
           style={{ ...(t.visible ? enterAnim(position) : exitAnim(position)), ...sanitizeStyle(data.style) }}
         >
           <div className="flex items-start gap-3 p-3.5">
@@ -77,14 +98,20 @@ const Notifications: React.FC = () => {
                 {data.showDuration ? (
                   <div className="relative flex items-center justify-center w-9 h-9">
                     <svg width="36" height="36" viewBox="0 0 36 36" className="absolute -rotate-90">
-                      <circle cx="18" cy="18" r={RING_R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1.5" />
+                      <circle cx="18" cy="18" r={RING_R} fill="none" stroke="#373a40" strokeWidth="1.5" />
                       <circle key={toastKey} cx="18" cy="18" r={RING_R} fill="none" stroke={iconColor} strokeWidth="1.5" strokeLinecap="round" strokeDasharray={RING_C} strokeDashoffset="0" style={{ animation: `duration-ring ${duration}ms linear forwards reverse` }} />
                     </svg>
-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 14 }} />
+                    {defaultIcon ? (
+                      <StatusIcon type={data.type} color={iconColor} size={20} />
+                    ) : (
+                      <LibIcon icon={data.icon} color={iconColor} animation={data.iconAnimation} strokeWidth={2.5} style={{ fontSize: 15 }} />
+                    )}
                   </div>
+                ) : defaultIcon ? (
+                  <StatusIcon type={data.type} color={iconColor} size={22} />
                 ) : (
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full" style={{ background: tinycolor(iconColor).setAlpha(0.07).toRgbString() }}>
-                    <LibIcon icon={data.icon} fixedWidth color={iconColor} animation={data.iconAnimation} style={{ fontSize: 13 }} />
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full" style={{ background: tinycolor(iconColor).setAlpha(0.12).toRgbString() }}>
+                    <LibIcon icon={data.icon} color={iconColor} animation={data.iconAnimation} strokeWidth={2.5} style={{ fontSize: 14 }} />
                   </div>
                 )}
               </div>

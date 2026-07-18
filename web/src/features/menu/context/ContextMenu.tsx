@@ -41,9 +41,9 @@ const ContextMenu: React.FC = () => {
   return (
     <div className="absolute w-[340px] overflow-hidden" style={{ height: 580, ...(posStyle[positions.contextMenu] || posStyle['top-right']) }}>
       <ScaleFade visible={visible}>
-        <div className="bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden flex flex-col" style={{ maxHeight: 580 }}>
+        <div className="bg-ox-surface border border-ox-border rounded-ox-lg overflow-hidden flex flex-col" style={{ maxHeight: 580 }}>
           {/* Header */}
-          <div className="flex items-center h-[46px] border-b border-[rgba(255,255,255,0.06)] flex-shrink-0">
+          <div className="flex items-center h-[46px] border-b border-ox-border flex-shrink-0">
             {ctx.menu && (
               <HeaderButton icon="chevron-left" iconSize={14} handleClick={() => openMenu(ctx.menu)} />
             )}

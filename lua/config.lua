@@ -36,7 +36,7 @@ Config = {
         Examples: '#3b82f6' (blue), '#22c55e' (green), '#ef4444' (red),
                   '#a855f7' (purple), '#f59e0b' (amber)
     ]]
-    accentColor = '#3b82f6',
+    accentColor = '#fafafa',
 
     --[[
         Default on-screen positions per component.

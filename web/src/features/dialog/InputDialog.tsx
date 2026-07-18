@@ -68,11 +68,11 @@ const InputDialog: React.FC = () => {
             className="fixed inset-0 z-40 bg-black/60" onClick={() => fields.options?.allowCancel !== false && handleClose()} />
           <motion.div initial={{ opacity: 0, scale: 0.95, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="w-full bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden flex flex-col" style={{ maxWidth: sz, maxHeight: 'calc(100vh - 32px)' }}>
-              <div className="px-4 pt-4 pb-2.5">
-                <h2 className="text-center text-[15px] font-bold text-ox-bright">{fields.heading}</h2>
+            <div className="w-full bg-ox-surface border border-ox-border rounded-ox-lg overflow-hidden flex flex-col" style={{ maxWidth: sz, maxHeight: 'calc(100vh - 32px)' }}>
+              <div className="px-4 py-3.5">
+                <h2 className="text-center text-[15px] font-semibold text-ox-bright">{fields.heading}</h2>
               </div>
-              <div className="h-px bg-[rgba(255,255,255,0.06)]" />
+              <div className="h-px bg-ox-border" />
               <form onSubmit={onSubmit}>
                 <div className="flex flex-col gap-3 px-4 py-3 max-h-[50vh] overflow-y-auto">
                   {fieldForm.fields.map((item, index) => {
@@ -93,7 +93,7 @@ const InputDialog: React.FC = () => {
                     );
                   })}
                 </div>
-                <div className="h-px bg-[rgba(255,255,255,0.06)]" />
+                <div className="h-px bg-ox-border" />
                 <div className="flex justify-end gap-2 px-4 py-3">
                   <button type="button" className="ox-btn" onClick={() => handleClose()} disabled={fields.options?.allowCancel === false} style={{ opacity: fields.options?.allowCancel === false ? 0.3 : 1 }}>{locale.ui.cancel}</button>
                   <button type="submit" className="ox-btn-primary">{locale.ui.confirm}</button>

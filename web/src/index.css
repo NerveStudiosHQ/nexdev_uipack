@@ -30,7 +30,7 @@ body {
   height: 100vh;
   user-select: none;
   overflow: hidden !important;
-  color: rgb(var(--accent-text-rgb) / 0.95);
+  color: rgb(var(--accent-text-rgb) / 0.85);
 }
 
 p { margin: 0; }
@@ -39,13 +39,31 @@ code { font-family: 'Inter', sans-serif; }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
 
 @keyframes progress-bar { from { width: 0%; } to { width: 100%; } }
 @keyframes duration-ring { 0% { stroke-dasharray: 0, 94.82; } 100% { stroke-dasharray: 94.82, 0; } }
 @keyframes progress-circle { from { stroke-dashoffset: 213.63; } to { stroke-dashoffset: 0; } }
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+/* Icon animations — CSS equivalents of FontAwesome's animation props,
+   applied to Lucide (react-icons) icons by LibIcon. FA's `pulse` is a
+   stepped spin, hence the steps(8) variant. */
+@keyframes nex-icon-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes nex-icon-beat { 0%, 90%, 100% { transform: scale(1); } 45% { transform: scale(1.25); } }
+@keyframes nex-icon-fade { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+@keyframes nex-icon-beat-fade { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.125); } }
+@keyframes nex-icon-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20%); } }
+@keyframes nex-icon-shake { 0%, 100% { transform: rotate(0deg); } 15% { transform: rotate(8deg); } 30% { transform: rotate(-8deg); } 45% { transform: rotate(6deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } 90% { transform: rotate(-3deg); } }
+.nex-icon-spin { animation: nex-icon-spin 2s linear infinite; }
+.nex-icon-spin-reverse { animation: nex-icon-spin 2s linear infinite reverse; }
+.nex-icon-spin-pulse { animation: nex-icon-spin 1s steps(8) infinite; }
+.nex-icon-beat { animation: nex-icon-beat 1s ease-in-out infinite; }
+.nex-icon-fade { animation: nex-icon-fade 2s ease-in-out infinite; }
+.nex-icon-beat-fade { animation: nex-icon-beat-fade 1.5s ease-in-out infinite; }
+.nex-icon-bounce { animation: nex-icon-bounce 1s ease-in-out infinite; }
+.nex-icon-shake { animation: nex-icon-shake 1s linear infinite; }
 
 /* Notification animations */
 @keyframes notif-slide-up { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -63,72 +81,51 @@ code { font-family: 'Inter', sans-serif; }
 
 @layer components {
   .ox-panel {
-    background: #0f0f11;
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 14px;
+    background: #1a1b1e;
+    border: 1px solid #2c2e33;
+    border-radius: 12px;
   }
 
+  /* Mantine default variant: dark.6 surface, dark.4 border. */
   .ox-btn {
-    @apply px-3.5 py-1.5 text-[13px] font-medium rounded-ox transition-all duration-150 cursor-pointer;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    color: rgb(var(--accent-text-rgb) / 0.95);
+    @apply inline-flex items-center justify-center gap-2 h-8 px-3.5 text-[13px] font-medium rounded-ox transition-colors duration-150 cursor-pointer whitespace-nowrap;
+    background: #25262b;
+    border: 1px solid #373a40;
+    color: rgb(var(--accent-text-rgb) / 0.85);
   }
-  .ox-btn:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.13); color: rgb(var(--accent-text-rgb)); }
-  .ox-btn:active { background: rgba(255,255,255,0.06); transform: scale(0.98); }
+  .ox-btn:hover { background: #2c2e33; border-color: #373a40; color: rgb(var(--accent-text-rgb)); }
+  .ox-btn:active { background: #25262b; transform: scale(0.98); }
 
+  /* Mantine filled variant: solid accent (white by default), dark text. */
   .ox-btn-primary {
-    @apply ox-btn;
+    @apply ox-btn font-semibold;
     background: var(--accent);
     border-color: var(--accent);
-    color: #09090b;
+    color: #000000;
   }
-  .ox-btn-primary:hover { background: rgb(var(--accent-rgb) / 0.88); border-color: rgb(var(--accent-rgb) / 0.88); color: #09090b; }
-  .ox-btn-primary:active { background: rgb(var(--accent-rgb) / 0.78); }
+  .ox-btn-primary:hover { background: rgb(var(--accent-rgb) / 0.85); border-color: rgb(var(--accent-rgb) / 0.85); color: #000000; }
+  .ox-btn-primary:active { background: rgb(var(--accent-rgb) / 0.75); }
 
   .ox-input {
-    @apply w-full px-3 py-2 text-[14px] font-sans font-normal rounded-ox-sm transition-all duration-150 outline-none;
-    background: #09090b;
-    border: 1px solid rgba(255,255,255,0.07);
-    color: rgb(var(--accent-text-rgb));
+    @apply w-full px-3 py-2 text-[14px] font-sans font-normal rounded-ox transition-colors duration-150 outline-none;
+    background: #25262b;
+    border: 1px solid #373a40;
+    color: rgb(var(--accent-text-rgb) / 0.85);
   }
   .ox-input::placeholder { color: rgb(var(--accent-text-rgb) / 0.45); }
-  .ox-input:focus { border-color: rgba(255,255,255,0.2); }
+  .ox-input:focus { border-color: rgb(var(--accent-rgb) / 0.4); }
   .ox-input:disabled { opacity: 0.35; cursor: not-allowed; }
 
   .ox-label {
-    @apply block text-[14px] font-semibold mb-1;
-    color: rgb(var(--accent-text-rgb) / 0.95);
+    @apply block text-[14px] font-medium mb-1;
+    color: rgb(var(--accent-text-rgb) / 0.85);
   }
 
   .ox-divider {
     @apply w-full;
     height: 1px;
-    background: rgba(255,255,255,0.06);
+    background: #2c2e33;
   }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   CHECKBOX
-   ═══════════════════════════════════════════════════════════════ */
-
-.ox-checkbox {
-  @apply appearance-none w-[18px] h-[18px] rounded-[5px] cursor-pointer transition-all duration-150 relative flex-shrink-0;
-  background: #09090b;
-  border: 1px solid rgba(255,255,255,0.12);
-}
-.ox-checkbox:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.ox-checkbox:checked::after {
-  content: '';
-  position: absolute;
-  top: 2px; left: 5px;
-  width: 5px; height: 9px;
-  border: solid #09090b;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -136,14 +133,17 @@ code { font-family: 'Inter', sans-serif; }
    ═══════════════════════════════════════════════════════════════ */
 
 .ox-slider {
-  @apply w-full h-[5px] rounded-full appearance-none cursor-pointer;
-  background: rgba(255,255,255,0.06);
+  @apply w-full h-[6px] rounded-full appearance-none cursor-pointer;
+  background: #373a40;
 }
 .ox-slider::-webkit-slider-thumb {
-  @apply appearance-none w-[14px] h-[14px] rounded-full cursor-pointer;
+  @apply appearance-none w-4 h-4 rounded-full cursor-pointer;
   background: var(--accent);
-  box-shadow: 0 0 0 3px #09090b, 0 0 0 4px rgba(255,255,255,0.1);
+  border: 3px solid #1a1b1e;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  transition: transform 0.12s ease;
 }
+.ox-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
 
 /* ═══════════════════════════════════════════════════════════════
    SELECT DROPDOWN
@@ -151,13 +151,13 @@ code { font-family: 'Inter', sans-serif; }
 
 .ox-dropdown {
   @apply absolute z-50 w-full mt-1 overflow-hidden;
-  background: #141416;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 10px;
+  background: #25262b;
+  border: 1px solid #373a40;
+  border-radius: 8px;
 }
 .ox-option {
   @apply px-3 py-2 text-[14px] cursor-pointer transition-colors duration-100;
-  color: rgb(var(--accent-text-rgb) / 0.82);
+  color: rgb(var(--accent-text-rgb) / 0.78);
 }
-.ox-option:hover { background: rgba(255,255,255,0.04); color: rgb(var(--accent-text-rgb)); }
-.ox-option.selected { background: rgba(255,255,255,0.06); color: rgb(var(--accent-text-rgb)); }
+.ox-option:hover { background: #2c2e33; color: rgb(var(--accent-text-rgb)); }
+.ox-option.selected { background: #2c2e33; color: rgb(var(--accent-text-rgb)); }

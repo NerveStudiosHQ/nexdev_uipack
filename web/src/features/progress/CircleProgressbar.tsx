@@ -51,7 +51,7 @@ const CircleProgressbar: React.FC = () => {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-[28px] overflow-hidden"
+            className="bg-ox-surface border border-ox-border rounded-[28px] overflow-hidden"
           >
             <div className="flex items-center pl-3 pr-7 pt-3 pb-2 gap-5">
               {/* Ring */}
@@ -61,7 +61,7 @@ const CircleProgressbar: React.FC = () => {
                   transition={{ duration: 0 }}
                 >
                   <svg width="80" height="80" viewBox="0 0 80 80" style={{ transform: 'rotate(-90deg)' }}>
-                    <circle cx="40" cy="40" r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="3.5" />
+                    <circle cx="40" cy="40" r={R} fill="none" stroke="#373a40" strokeWidth="3.5" />
                     <circle key={key} cx="40" cy="40" r={R} fill="none" strokeWidth="3.5" strokeLinecap="round"
                       strokeDasharray={C} strokeDashoffset={C} onAnimationEnd={() => setVisible(false)}
                       style={{ stroke: 'var(--accent)', animation: `progress-circle ${dur}ms linear forwards` }} />
@@ -98,8 +98,8 @@ const CircleProgressbar: React.FC = () => {
             </div>
 
             {/* Cancel row */}
-            <div className="flex items-center justify-center gap-2 py-2 border-t border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.015)]">
-              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[rgba(255,255,255,0.12)] text-[11px] font-bold text-ox-subtle">X</span>
+            <div className="flex items-center justify-center gap-2 py-2 border-t border-ox-border">
+              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[#373a40] bg-ox-card text-[11px] font-bold text-ox-subtle">X</span>
               <span className="text-[12px] text-ox-muted">{locale.ui.pressToCancel}</span>
             </div>
           </motion.div>

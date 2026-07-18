@@ -4,6 +4,7 @@ import { ISelect } from '../../../../typings';
 import { Control, useController } from 'react-hook-form';
 import { FormValues } from '../../InputDialog';
 import LibIcon from '../../../../components/LibIcon';
+import CheckMark from '../../../../components/CheckMark';
 import { useLocales } from '../../../../providers/LocaleProvider';
 
 interface Props { row: ISelect; index: number; control: Control<FormValues>; }
@@ -74,16 +75,16 @@ const SelectField: React.FC<Props> = (props) => {
       </button>
       {open && createPortal(
         <div ref={popRef} className="ox-dropdown" style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight, display: 'flex', flexDirection: 'column' }}>
-          {props.row.searchable && <div className="p-2 border-b border-[rgba(255,255,255,0.06)] flex-shrink-0"><input type="text" className="ox-input text-[13px]" placeholder={locale.ui.search} value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
+          {props.row.searchable && <div className="p-2 border-b border-ox-border flex-shrink-0"><input type="text" className="ox-input text-[13px]" placeholder={locale.ui.search} value={search} onChange={(e) => setSearch(e.target.value)} autoFocus /></div>}
           <div className="overflow-y-auto flex-1">
             {filtered.map((o) => (
               <div key={o.value} className={`ox-option ${isMulti ? selVals.includes(o.value) ? 'selected' : '' : ctrl.field.value === o.value ? 'selected' : ''}`} onClick={() => toggle(o.value)}>
-                {isMulti && <span className={`inline-block w-3.5 h-3.5 mr-2 align-middle rounded-[3px] border text-center leading-[14px] text-[10px] ${selVals.includes(o.value) ? 'bg-accent border-accent text-[#09090b]' : 'border-[rgba(255,255,255,0.12)]'}`}>{selVals.includes(o.value) ? '✓' : ''}</span>}
+                {isMulti && <span className={`inline-flex items-center justify-center w-3.5 h-3.5 mr-2 align-middle rounded-[3px] border ${selVals.includes(o.value) ? 'bg-accent border-accent' : 'border-[#373a40]'}`}>{selVals.includes(o.value) ? <CheckMark size={10} strokeWidth={4.5} /> : null}</span>}
                 {o.label || o.value}
               </div>
             ))}
           </div>
-          {props.row.clearable && (ctrl.field.value || selVals.length > 0) && <div className="ox-option text-ox-dim border-t border-[rgba(255,255,255,0.06)] text-center flex-shrink-0" onClick={() => { ctrl.field.onChange(isMulti ? [] : null); setOpen(false); }}>{locale.ui.clear}</div>}
+          {props.row.clearable && (ctrl.field.value || selVals.length > 0) && <div className="ox-option text-ox-dim border-t border-ox-border text-center flex-shrink-0" onClick={() => { ctrl.field.onChange(isMulti ? [] : null); setOpen(false); }}>{locale.ui.clear}</div>}
         </div>,
         document.body
       )}

@@ -66,7 +66,7 @@ const Progressbar: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="w-[440px] bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox-lg overflow-hidden"
+            className="w-[440px] bg-ox-surface border border-ox-border rounded-ox-lg overflow-hidden"
           >
             <div className="px-5 pt-4 pb-3">
               {/* Label row */}
@@ -75,7 +75,7 @@ const Progressbar: React.FC = () => {
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-                    className="flex items-center justify-center w-[28px] h-[28px] rounded-full border border-[rgba(255,255,255,0.08)]"
+                    className="flex items-center justify-center w-[28px] h-[28px] rounded-full border border-[#373a40]"
                   >
                     <LibIcon icon="gear" className="text-[13px] text-ox-subtle" />
                   </motion.div>
@@ -92,7 +92,7 @@ const Progressbar: React.FC = () => {
               </div>
 
               {/* Progress track */}
-              <div className="h-[6px] rounded-full bg-[rgba(255,255,255,0.06)] overflow-hidden">
+              <div className="h-[6px] rounded-full bg-[#373a40] overflow-hidden">
                 <motion.div
                   className="h-full rounded-full bg-accent"
                   initial={{ width: 0 }}
@@ -120,8 +120,8 @@ const Progressbar: React.FC = () => {
             </div>
 
             {/* Cancel row */}
-            <div className="flex items-center justify-center gap-2 py-2.5 border-t border-[rgba(255,255,255,0.05)] bg-[rgba(255,255,255,0.015)]">
-              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[rgba(255,255,255,0.12)] text-[11px] font-bold text-ox-subtle">X</span>
+            <div className="flex items-center justify-center gap-2 py-2.5 border-t border-ox-border">
+              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-[4px] border border-[#373a40] bg-ox-card text-[11px] font-bold text-ox-subtle">X</span>
               <span className="text-[12px] text-ox-muted">{locale.ui.pressToCancel}</span>
             </div>
           </motion.div>

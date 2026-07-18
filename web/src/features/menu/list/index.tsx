@@ -98,7 +98,7 @@ const ListMenu: React.FC = () => {
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="absolute font-sans pointer-events-none" style={{ ...posStyle[menu.position || positions.listMenu], width: 384 }}>
           <Header title={menu.title} />
-          <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] overflow-hidden" style={{ maxHeight: 415, borderBottomLeftRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0, borderBottomRightRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 14 : 0 }}
+          <div className="bg-ox-surface border border-t-0 border-ox-border overflow-hidden" style={{ maxHeight: 415, borderBottomLeftRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 12 : 0, borderBottomRightRadius: menu.items.length <= 6 || selected === menu.items.length - 1 ? 12 : 0 }}
             onKeyDown={(e) => moveMenu(e)}>
             <FocusTrap active={visible}>
               <div className="overflow-y-auto" style={{ maxHeight: 415 }}>
@@ -111,7 +111,7 @@ const ListMenu: React.FC = () => {
             </FocusTrap>
           </div>
           {menu.items.length > 6 && selected !== menu.items.length - 1 && (
-            <div className="bg-[#0f0f11] border border-t-0 border-[rgba(255,255,255,0.07)] rounded-b-ox-lg text-center h-[24px] flex items-center justify-center">
+            <div className="bg-ox-surface border border-t-0 border-ox-border rounded-b-ox-lg text-center h-[24px] flex items-center justify-center">
               <LibIcon icon="chevron-down" className="text-ox-dim text-[15px]" />
             </div>
           )}

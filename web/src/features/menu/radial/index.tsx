@@ -53,7 +53,7 @@ const RadialMenu: React.FC = () => {
       onContextMenu={async () => { if (menu.page > 1) await changePage(); else if (menu.sub) fetchNui('radialBack'); }}>
       <ScaleFade visible={visible}>
         <svg style={{ overflow: 'visible' }} width={dim} height={dim} viewBox="0 0 350 350" transform="rotate(90)">
-          <g transform="translate(175,175)"><circle r={175} fill="#0f0f11" /><circle r={175} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" /></g>
+          <g transform="translate(175,175)"><circle r={175} fill="#1a1b1e" /><circle r={175} fill="none" stroke="#2c2e33" strokeWidth="1" /></g>
           {items.map((item, index) => {
             const pie = 360 / (items.length < 3 ? 3 : items.length);
             const a = deg2rad(pie / 2 + 90); const gap = 1; const r = 175 * 0.65 - gap;
@@ -68,7 +68,7 @@ const RadialMenu: React.FC = () => {
                 onClick={async () => { const ci = menu.page === 1 ? index : PAGE * (menu.page - 1) - (menu.page - 1) + index; if (!item.isMore) fetchNui('radialClick', ci); else await changePage(true); }}
                 onMouseEnter={() => setHovered(index)} onMouseLeave={() => setHovered(null)}>
                 <path d={`M175.01,175.01 l${175 - gap},0 A175.01,175.01 0 0,0 ${175 + (175 - gap) * Math.cos(-deg2rad(pie))},${175 + (175 - gap) * Math.sin(-deg2rad(pie))} z`}
-                  fill={isH ? '#1a1a1d' : '#0f0f11'} stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" style={{ transition: 'fill 0.15s ease' }} />
+                  fill={isH ? '#25262b' : '#1a1b1e'} stroke="#2c2e33" strokeWidth="0.5" style={{ transition: 'fill 0.15s ease' }} />
                 <g transform={`rotate(${index * pie - 90} ${ix} ${iy})`} pointerEvents="none">
                   {typeof item.icon === 'string' && isIconUrl(item.icon)
                     ? <image href={item.icon} width={iw} height={ih} x={ix - iw / 2} y={iy - ih / 2 - ih / 4} />
@@ -83,11 +83,11 @@ const RadialMenu: React.FC = () => {
           })}
           <g transform="translate(175,175)" style={{ cursor: 'pointer' }}
             onClick={async () => { if (menu.page > 1) await changePage(); else if (menu.sub) fetchNui('radialBack'); else { setVisible(false); fetchNui('radialClose'); } }}>
-            <circle r={28} style={{ fill: 'var(--accent)' }} stroke="#0f0f11" strokeWidth="3" />
+            <circle r={28} style={{ fill: 'var(--accent)' }} stroke="#1a1b1e" strokeWidth="3" />
           </g>
         </svg>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <LibIcon icon={!menu.sub && menu.page < 2 ? 'xmark' : 'arrow-rotate-left'} fixedWidth color="#09090b" size="lg" />
+          <LibIcon icon={!menu.sub && menu.page < 2 ? 'xmark' : 'arrow-rotate-left'} fixedWidth color="#000000" size="lg" />
         </div>
       </ScaleFade>
     </div>

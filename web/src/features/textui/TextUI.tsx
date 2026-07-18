@@ -31,7 +31,7 @@ const TextUI: React.FC = () => {
   return (
     <div className={`absolute inset-0 flex ${posClasses[data.position || positions.textUI]} pointer-events-none`}>
       <ScaleFade visible={visible}>
-        <div className="m-4 px-4 py-3 bg-[#0f0f11] border border-[rgba(255,255,255,0.07)] rounded-ox pointer-events-auto" style={sanitizeStyle(data.style)}>
+        <div className="m-4 px-4 py-3 bg-ox-surface border border-ox-border rounded-ox pointer-events-auto" style={sanitizeStyle(data.style)}>
           <div className="flex items-center gap-3">
             {data.icon && (
               <LibIcon icon={data.icon} fixedWidth size="lg" animation={data.iconAnimation}
