@@ -11,7 +11,7 @@ export default {
         // would be illegible, in which case its lightness is lifted. The
         // whole text ladder derives from it.
         accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
-        // Mantine dark scale (matches the nex_watermark admin panel):
+        // Mantine dark scale (matches the nexdev_watermark admin panel):
         // dark.8 #141517 headers/tracks · dark.7 #1a1b1e panel bodies ·
         // dark.6 #25262b surfaces/inputs · dark.5 #2c2e33 dividers/hover ·
         // dark.4 #373a40 control borders

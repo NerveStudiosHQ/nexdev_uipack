@@ -1,7 +1,7 @@
 --[[
-    nex_uipack configuration.
+    nexdev_uipack configuration.
 
-    Changes here apply after a resource restart (`ensure nex_uipack`).
+    Changes here apply after a resource restart (`ensure nexdev_uipack`).
     Values are sent to the UI when it loads; anything invalid falls back
     to the defaults shown below.
 ]]

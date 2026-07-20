@@ -1,19 +1,19 @@
 --[[
-    nex_uipack — redesigned UI pack for ox_lib.
+    nexdev_uipack — redesigned UI pack for ox_lib.
 
     Owns the NUI iframe. ox_lib's optional bridge file
     (ox_lib/resource/bridge/client.lua) detects this resource at runtime via
     GetResourceState and reroutes its NUI natives through these exports. If
-    nex_uipack is missing or stopped, ox_lib transparently falls back to its
+    nexdev_uipack is missing or stopped, ox_lib transparently falls back to its
     own bundled UI — nothing in ox_lib needs to be edited.
 
     Surface:
-      exports.nex_uipack:sendMessage(data)           -- SendNUIMessage
-      exports.nex_uipack:sendRawMessage(raw)         -- SendNuiMessage (pre-encoded)
-      exports.nex_uipack:setFocus(focus, cursor)     -- SetNuiFocus
-      exports.nex_uipack:setFocusKeepInput(keep)     -- SetNuiFocusKeepInput
-      exports.nex_uipack:isFocusKeepingInput()       -- IsNuiFocusKeepingInput
-      exports.nex_uipack:registerCallback(name, fn)  -- bind a NUI callback
+      exports.nexdev_uipack:sendMessage(data)           -- SendNUIMessage
+      exports.nexdev_uipack:sendRawMessage(raw)         -- SendNuiMessage (pre-encoded)
+      exports.nexdev_uipack:setFocus(focus, cursor)     -- SetNuiFocus
+      exports.nexdev_uipack:setFocusKeepInput(keep)     -- SetNuiFocusKeepInput
+      exports.nexdev_uipack:isFocusKeepingInput()       -- IsNuiFocusKeepingInput
+      exports.nexdev_uipack:registerCallback(name, fn)  -- bind a NUI callback
 
     Cfx's exports proxy auto-strips the self argument on cross-resource calls,
     so these functions do NOT include a leading `_` — they receive the real
@@ -110,7 +110,7 @@ local function readLocaleFile(code)
 
     local ok, data = pcall(json.decode, raw)
     if not ok or type(data) ~= 'table' then
-        print(('[nex_uipack] locales/%s.json is not valid JSON; ignoring.'):format(code))
+        print(('[nexdev_uipack] locales/%s.json is not valid JSON; ignoring.'):format(code))
         return nil
     end
 
@@ -124,7 +124,7 @@ local function buildLocale()
     local data = readLocaleFile(requested)
 
     if not data and requested ~= 'en' then
-        print(('[nex_uipack] locale "%s" not found; using English.'):format(requested))
+        print(('[nexdev_uipack] locale "%s" not found; using English.'):format(requested))
         data = readLocaleFile('en')
     end
 
@@ -178,7 +178,7 @@ exports('registerCallback', function(name, handler)
 
         local ok, err = pcall(h, data, cb)
         if not ok then
-            print(('[nex_uipack] %s handler errored: %s'):format(name, tostring(err)))
+            print(('[nexdev_uipack] %s handler errored: %s'):format(name, tostring(err)))
             cb(1)
         end
     end)
