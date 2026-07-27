@@ -1,10 +1,14 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { getFxFileMatcher } from './fxmanifest-files.mjs';
+import { changedFilesList, previousTag } from './changelog-notes.mjs';
 
 const env = process.env;
 const req = (n) => { if (!env[n]) throw new Error(`Missing env: ${n}`); return env[n]; };
+
+// Announcements channel. Overridable per repo with the DISCORD_CHANNEL_ID
+// Actions *variable* — channel IDs are not sensitive, so this is deliberately
+// not a secret and not something each repo has to be configured with.
+const DEFAULT_CHANNEL_ID = '1528573125128622251';
 
 // HTTP header values must be ByteStrings (each char <= 0xFF). Secrets pasted
 // from some editors carry a leading BOM (U+FEFF, 65279) or other non-Latin1
@@ -12,8 +16,8 @@ const req = (n) => { if (!env[n]) throw new Error(`Missing env: ${n}`); return e
 // anything outside Latin1 from values that end up in a header.
 const headerSafe = (s) => String(s ?? '').replace(/[^\x00-\xFF]/g, '').trim();
 
-const TOKEN        = headerSafe(req('DISCORD_BOT_TOKEN'));
-const CHANNEL_ID   = req('DISCORD_CHANNEL_ID').trim();
+const TOKEN        = headerSafe(env.DISCORD_BOT_TOKEN);
+const CHANNEL_ID   = (env.DISCORD_CHANNEL_ID?.trim() || DEFAULT_CHANNEL_ID).replace(/\D/g, '');
 const BRAND_NAME   = headerSafe(env.BRAND_NAME) || 'NEX.dev';
 const COLOR_HEX    = (env.EMBED_COLOR?.trim() || '#FF3B3B').replace(/^#/, '');
 const REPO_OWNER   = req('REPO_OWNER');
@@ -24,6 +28,9 @@ const TAG          = req('RELEASE_TAG');
 const RELEASE_BODY = env.RELEASE_BODY || '';
 const RELEASE_URL  = req('RELEASE_URL');
 const PUBLISHED_AT = req('RELEASE_PUBLISHED_AT');
+
+if (!env.DRY_RUN && !TOKEN) throw new Error('Missing env: DISCORD_BOT_TOKEN');
+if (!CHANNEL_ID) throw new Error('DISCORD_CHANNEL_ID resolved to an empty value');
 
 const sub = (tpl) => tpl
   ? tpl.replaceAll('{repo}', REPO_NAME).replaceAll('{owner}', REPO_OWNER).replaceAll('{tag}', TAG)
@@ -44,67 +51,62 @@ function detectBanner() {
   return null;
 }
 
+// Headings recognized inside a CHANGELOG.md entry. Order matters: the longer
+// "changed files" must be tested before "changed".
+const HEADING_MAP = [
+  ['changed files', 'files'],
+  ['added',         'added'],
+  ['new',           'added'],
+  ['changed',       'changed'],
+  ['updated',       'changed'],
+  ['improved',      'changed'],
+  ['fixed',         'fixed'],
+  ['removed',       'removed'],
+  ['deprecated',    'removed'],
+  ['note',          'notes'],
+  ['important',     'notes'],
+  ['breaking',      'notes'],
+];
+
+/**
+ * Splits a CHANGELOG entry into buckets. Two rules keep this lossless, which
+ * is the whole point — a changelog line that reaches here must never vanish
+ * from the announcement:
+ *   * text before any heading falls into Notes, so plain-prose entries survive;
+ *   * an unrecognized heading keeps its own title and its body is appended to
+ *     Notes rather than being dropped on the floor.
+ */
 function parseSections(body) {
-  const out = { added: '', changed: '', fixed: '', notes: '', files: '' };
-  const buf = { added: [], changed: [], fixed: [], notes: [], files: [] };
-  let cur = null;
+  const keys = ['added', 'changed', 'fixed', 'removed', 'notes', 'files'];
+  const buf = Object.fromEntries(keys.map((k) => [k, []]));
+  let cur = 'notes';
+
   for (const line of body.split(/\r?\n/)) {
-    const h = line.match(/^#{1,3}\s+(.+?)\s*$/);
+    const h = line.match(/^#{1,4}\s+(.+?)\s*$/);
     if (h) {
       const s = h[1].toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
-      if (s.startsWith('added'))                 cur = 'added';
-      else if (s.startsWith('changed files'))    cur = 'files';
-      else if (s.startsWith('changed'))          cur = 'changed';
-      else if (s.startsWith('fixed'))            cur = 'fixed';
-      else if (s.startsWith('note'))             cur = 'notes';
-      else                                       cur = null;
+      const hit = HEADING_MAP.find(([prefix]) => s.startsWith(prefix));
+      if (hit) {
+        cur = hit[1];
+      } else {
+        // Unknown heading: keep it visible under Notes instead of discarding.
+        cur = 'notes';
+        buf.notes.push(`**${h[1].trim()}**`);
+      }
       continue;
     }
-    if (cur) buf[cur].push(line);
+    buf[cur].push(line);
   }
-  for (const k of Object.keys(out)) out[k] = buf[k].join('\n').replace(/^\n+|\n+$/g, '');
+
+  const out = {};
+  for (const k of keys) out[k] = buf[k].join('\n').replace(/^\n+|\n+$/g, '');
   return out;
 }
 
-function previousTag() {
-  try {
-    const tags = execSync('git tag --sort=-v:refname', { encoding: 'utf8' })
-      .split('\n').map(t => t.trim()).filter(Boolean);
-    const i = tags.indexOf(TAG);
-    if (i >= 0 && i + 1 < tags.length) return tags[i + 1];
-    if (i < 0 && tags.length > 0) return tags[0];
-    return null;
-  } catch { return null; }
-}
-
-function autoChangedFiles() {
-  const prev = previousTag();
-  if (!prev) return 'All files - complete reinstall required';
-  let raw;
-  try { raw = execSync(`git diff --name-only ${prev}..${TAG}`, { encoding: 'utf8' }); }
-  catch { return 'All files - complete reinstall required'; }
-  const fxMatch = getFxFileMatcher();
-  const files = raw.split('\n').map(f => f.trim()).filter(Boolean).filter(fxMatch);
-  if (files.length === 0) return null;
-  const collapsed = new Set();
-  for (const f of files) {
-    if (f.startsWith('web/') || f === 'web') collapsed.add('web/*');
-    else collapsed.add(f);
-  }
-  const list = [...collapsed].sort();
-  if (list.length > 15) return 'All files - complete reinstall required';
-  return list.join('\n');
-}
-
-function fmtDate(iso) {
-  return new Date(iso).toLocaleDateString('en-US',
-    { year: 'numeric', month: 'long', day: 'numeric' });
-}
-
 // Discord renders raw newlines literally, so 80-column hard-wrapped changelog
-// text would break mid-sentence. Rejoin soft-wrapped continuation lines;
-// blank lines, bullets, numbered items, headings, quotes, tables, and fenced
-// code blocks keep their breaks.
+// text would break mid-sentence. Rejoin soft-wrapped continuation lines; blank
+// lines, bullets, numbered items, headings, quotes, tables, and fenced code
+// blocks keep their breaks.
 function unwrapSoftBreaks(text) {
   const isBlockStart = (l) =>
     l.trim() === '' || /^\s*([-*+]\s|\d+[.)]\s|#{1,6}\s|>|\|)/.test(l);
@@ -127,9 +129,16 @@ function unwrapSoftBreaks(text) {
 const truncate = (s, max) =>
   s.length <= max ? s : s.slice(0, max - 1).trimEnd() + '…';
 
+function fmtDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
 const sections = parseSections(RELEASE_BODY);
 const bannerUrl = detectBanner();
-const changedFilesText = sections.files?.trim() || autoChangedFiles();
+const changedFilesText =
+  sections.files?.trim() || changedFilesList(previousTag(TAG), TAG);
 
 const container = [];
 
@@ -138,9 +147,7 @@ const titleSection = {
   components: [{ type: 10, content: '## Resource Update' }],
 };
 if (CFX_URL) {
-  titleSection.accessory = {
-    type: 2, style: 5, label: 'Cfx.re Portal', url: CFX_URL,
-  };
+  titleSection.accessory = { type: 2, style: 5, label: 'Cfx.re Portal', url: CFX_URL };
 }
 container.push(titleSection);
 
@@ -161,11 +168,13 @@ const blocks = [];
 if (sections.added)   blocks.push(`### 🟢 Added\n${unwrapSoftBreaks(sections.added)}`);
 if (sections.changed) blocks.push(`### 🟡 Changed\n${unwrapSoftBreaks(sections.changed)}`);
 if (sections.fixed)   blocks.push(`### 🔴 Fixed\n${unwrapSoftBreaks(sections.fixed)}`);
+if (sections.removed) blocks.push(`### ⚫ Removed\n${unwrapSoftBreaks(sections.removed)}`);
+
 if (blocks.length) {
   container.push({ type: 10, content: truncate(blocks.join('\n\n'), 2800) });
 } else if (!sections.notes && !sections.files && RELEASE_BODY.trim()) {
-  // Curated notes without the recognized Added/Changed/Fixed/Notes headings —
-  // post the body whole instead of silently dropping the changelog.
+  // Last-resort guard: a changelog entry that matched no heading at all still
+  // gets posted whole rather than producing an empty announcement.
   container.push({
     type: 10,
     content: truncate(`### 📝 What's New\n${unwrapSoftBreaks(RELEASE_BODY).trim()}`, 2800),
@@ -175,16 +184,19 @@ if (blocks.length) {
 if (changedFilesText) {
   container.push({
     type: 10,
-    content: `### 📁 Changed Files\n\`\`\`\n${changedFilesText}\n\`\`\``,
+    content: `### 📁 Changed Files\n\`\`\`\n${truncate(changedFilesText, 900)}\n\`\`\``,
   });
 }
 
 if (sections.notes) {
-  container.push({ type: 10, content: truncate(`### 📝 Notes\n${unwrapSoftBreaks(sections.notes)}`, 800) });
+  container.push({
+    type: 10,
+    content: truncate(`### 📝 Notes\n${unwrapSoftBreaks(sections.notes)}`, 800),
+  });
 }
 
 const buttons = [];
-if (STORE_URL) buttons.push({ type: 2, style: 5, label: 'Buy Now',             url: STORE_URL });
+if (STORE_URL) buttons.push({ type: 2, style: 5, label: 'Buy Now',              url: STORE_URL });
 if (DOCS_URL)  buttons.push({ type: 2, style: 5, label: 'Install Instructions', url: DOCS_URL });
 buttons.push(  { type: 2, style: 5, label: 'Download Now', url: RELEASE_URL });
 if (buttons.length) {
@@ -198,7 +210,7 @@ const payload = {
 };
 
 const rawPingIds = (env.DISCORD_PING_ROLE_IDS || '')
-  .split(',').map(s => s.trim()).filter(Boolean);
+  .split(',').map((s) => s.trim()).filter(Boolean);
 
 if (rawPingIds.length) {
   // Hard rule: never ping @everyone or @here. People complained, so we strip
@@ -239,7 +251,7 @@ if (rawPingIds.length) {
 }
 
 if (env.DRY_RUN) {
-  console.log('DRY_RUN — payload not sent:');
+  console.log(`DRY_RUN — would post to channel ${CHANNEL_ID}. Payload:`);
   console.log(JSON.stringify(payload, null, 2));
   process.exit(0);
 }
@@ -256,9 +268,10 @@ const res = await fetch(`https://discord.com/api/v10/channels/${CHANNEL_ID}/mess
 
 if (!res.ok) {
   console.error('Discord API error', res.status, await res.text());
+  console.error('Channel:', CHANNEL_ID);
   console.error('Payload:', JSON.stringify(payload, null, 2));
   process.exit(1);
 }
 
 const msg = await res.json();
-console.log(`Posted: https://discord.com/channels/@me/${CHANNEL_ID}/${msg.id}`);
+console.log(`Posted to channel ${CHANNEL_ID}: message ${msg.id}`);
