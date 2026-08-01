@@ -116,15 +116,15 @@ const FA_SIZE_EM: Record<string, string> = {
 };
 
 const ANIMATION_CLASS: Record<IconAnimation, string> = {
-  spin: 'nex-icon-spin',
-  spinPulse: 'nex-icon-spin-pulse',
-  spinReverse: 'nex-icon-spin-reverse',
-  pulse: 'nex-icon-spin-pulse',
-  beat: 'nex-icon-beat',
-  fade: 'nex-icon-fade',
-  beatFade: 'nex-icon-beat-fade',
-  bounce: 'nex-icon-bounce',
-  shake: 'nex-icon-shake',
+  spin: 'nexdev-icon-spin',
+  spinPulse: 'nexdev-icon-spin-pulse',
+  spinReverse: 'nexdev-icon-spin-reverse',
+  pulse: 'nexdev-icon-spin-pulse',
+  beat: 'nexdev-icon-beat',
+  fade: 'nexdev-icon-fade',
+  beatFade: 'nexdev-icon-beat-fade',
+  bounce: 'nexdev-icon-bounce',
+  shake: 'nexdev-icon-shake',
 };
 
 const pascalCase = (s: string) =>
